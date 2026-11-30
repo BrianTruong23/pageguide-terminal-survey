@@ -9,6 +9,12 @@ test('each of the three scenarios has one check with a valid correct answer and 
     assert.ok(check.choices.some(choice => choice.id === 'unsure'));
   }
   assert.equal(understandingChecks[0].correct, 'fallback');
+  assert.equal(understandingChecks[0].choices.find(choice => choice.id === 'fallback').reference, 'greeting() · app.py lines 6–9');
+  for (const check of understandingChecks) {
+    for (const choice of check.choices.filter(option => option.id !== 'unsure')) {
+      assert.match(choice.reference, /(?:app\.py|checkout\.py|order\.py|guide\.html) lines \d+–\d+/);
+    }
+  }
 });
 test('scores one answer per scenario and ignores removed step-level checks', () => {
   const values = understandingScores({

@@ -6,5 +6,10 @@
     if (/^(claude|codex)$/i.test(command)) return { type: 'launch', agent: command.toLowerCase() };
     return { type: agentMode ? 'prompt' : 'command', value: String(value) };
   }
-  root.PageGuideTerminalInput = { classify: classify };
+  function canSubmitPrompt(value, suggested, guided) {
+    var prompt = String(value).trim();
+    if (!prompt) return false;
+    return !guided || prompt === String(suggested).trim();
+  }
+  root.PageGuideTerminalInput = { classify: classify, canSubmitPrompt: canSubmitPrompt };
 })(globalThis);

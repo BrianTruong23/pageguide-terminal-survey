@@ -1,6 +1,8 @@
 // Paste this entire file into Extensions → Apps Script in your Google Sheet.
 // Run setupStudy() once, authorize it, then deploy as a public Web app.
-const STUDY_RECIPIENT = 'ronaldotruong2003@gmail.com';
+// Sender is the Google account that authorizes/deploys this Web app.
+// Deploy as ronaldotruong2003@gmail.com with Execute as: Me.
+const STUDY_RECIPIENT = 'ronaldotruong223@gmail.com';
 const STUDY_SUBJECT = 'PageGuide Terminal Study Responses';
 const TAB_NAME = 'Responses';
 const FIELDS = [

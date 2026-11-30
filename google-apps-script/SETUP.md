@@ -1,10 +1,10 @@
 # Collect responses in Google Sheets (works with GitHub Pages)
 
-This saves **completed submissions** to your private Google Sheet and sends an email to **ronaldotruong2003@gmail.com**. Draft answers still autosave only in each participant’s browser. Every email uses the subject **PageGuide Terminal Study Responses**; each participant’s UUID is in the body, attachment, and sheet.
+This saves **completed submissions** to your private Google Sheet and sends an email to **ronaldotruong223@gmail.com**. Deploy and authorize the script as **ronaldotruong2003@gmail.com** to use that account as the sender. Draft answers still autosave only in each participant’s browser. Every email uses the subject **PageGuide Terminal Study Responses**; each participant’s UUID is in the body, attachment, and sheet.
 
 ## 1. Create the sheet and install the script
 
-1. Open https://sheets.new and name the spreadsheet **PageGuide Study Responses**.
+1. Sign in as **ronaldotruong2003@gmail.com**, then open https://sheets.new and name the spreadsheet **PageGuide Study Responses**. If you already have a Sheet, share it with this account as Editor, then open Extensions → Apps Script while signed in as this account.
 2. Keep sharing **Restricted**. Participants do not need access to the spreadsheet.
 3. Select **Extensions → Apps Script**.
 4. Replace the starter code in `Code.gs` with the entire contents of [`Code.gs`](Code.gs) from this directory.
@@ -16,7 +16,7 @@ This saves **completed submissions** to your private Google Sheet and sends an e
 
 1. In Apps Script, select **Deploy → New deployment**.
 2. Click the gear next to **Select type**, then choose **Web app**.
-3. Set **Execute as: Me** (your Google account).
+3. Make sure you are signed in as **ronaldotruong2003@gmail.com** and set **Execute as: Me**. MailApp sends as the account that authorizes the deployment, not an address in the source code. Create a new deployment from this account and replace the GitHub variable with its new URL. Disable the old deployment if it is no longer used.
 4. Set **Who has access: Anyone** (not “Anyone with a Google account”).
 5. Click **Deploy** and authorize if prompted.
 6. Copy the **Web app URL**, ending in `/exec`, such as:

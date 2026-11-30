@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 
-const RECIPIENT = 'ronaldotruong2003@gmail.com';
+const RECIPIENT = 'ronaldotruong223@gmail.com';
 const SUBJECT = 'PageGuide Terminal Study Responses';
 
 export default async function handler(req, res) {

@@ -26,7 +26,7 @@ test('Google script saves responses, protects formulas, sends fixed-subject emai
   const h=harness();assert.deepEqual(h.submit(),{success:true,saved:true,emailSent:true});
   assert.equal(h.rows.length,2);assert.equal(h.rows[1][1],payload.participantId);
   assert.ok(h.rows[1].includes("'"+payload.answers.fit));
-  assert.equal(h.emails[0].to,'ronaldotruong2003@gmail.com');
+  assert.equal(h.emails[0].to,'ronaldotruong223@gmail.com');
   assert.equal(h.emails[0].subject,'PageGuide Terminal Study Responses');
   h.submit();assert.equal(h.rows.length,2);assert.equal(h.emails.length,1);assert.ok(h.released());
 });

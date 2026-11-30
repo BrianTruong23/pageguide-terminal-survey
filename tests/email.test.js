@@ -35,7 +35,7 @@ test('sends to fixed recipient, preserves subject, attaches identified responses
   assert.equal((await request()).body.success,true);
   await request();
   const email=JSON.parse(calls[0].options.body);
-  assert.deepEqual(email.to,['ronaldotruong2003@gmail.com']);
+  assert.deepEqual(email.to,['ronaldotruong223@gmail.com']);
   assert.equal(email.subject,'PageGuide Terminal Study Responses');
   assert.ok(email.text.includes(payload.participantId));
   assert.deepEqual(JSON.parse(Buffer.from(email.attachments[0].content,'base64')),payload);

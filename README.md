@@ -29,7 +29,7 @@ Vite serves the frontend only. To test the email endpoint locally, use `npx verc
 
 Do not put the key in frontend code or a `VITE_` variable. Without these settings the site still works, but email submission reports a failure and offers retry/download. Static-only hosting does not run this endpoint.
 
-All completed responses go to **ronaldotruong2003@gmail.com** with the fixed subject **PageGuide Terminal Study Responses**. The message body and JSON attachment contain a random participant UUID and submission timestamp. The participant UUID persists with the study in that browser; retries retain it. A different browser/profile (or clearing this site's local storage before a new participant starts) creates a new participant ID.
+All completed responses go to **ronaldotruong223@gmail.com** with the fixed subject **PageGuide Terminal Study Responses**. The message body and JSON attachment contain a random participant UUID and submission timestamp. The participant UUID persists with the study in that browser; retries retain it. A different browser/profile (or clearing this site's local storage before a new participant starts) creates a new participant ID.
 
 Responses remain in localStorage while completing the study. Pressing **Finish & send responses** transmits them via the server and Resend. The completion page only reports success after the provider accepts the email; this does not guarantee inbox delivery. Identical retries are deduplicated by Resend for 24 hours. Downloads remain available if sending fails. No participant name/email is collected.
 

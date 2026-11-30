@@ -28,8 +28,14 @@ jobs:
       - run: npm run build -- --base /pageguide-terminal-survey/
         env:
           VITE_GOOGLE_SCRIPT_URL: ${{ vars.VITE_GOOGLE_SCRIPT_URL }}
-      - name: Verify embedded terminal is included
-        run: test -s dist/pg-playground.html
+      - name: Verify terminal and evidence assets are included
+        run: |
+          test -s dist/pg-playground.html
+          test -s dist/syntax-highlight.js
+          test -s dist/examples/greeting-explanation.png
+          test -s dist/examples/greeting-change-explanation.png
+          test -s dist/examples/greeting-diagram.png
+          test -s dist/examples/greeting-before-after.png
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

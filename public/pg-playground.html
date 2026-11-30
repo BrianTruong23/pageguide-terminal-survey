@@ -316,6 +316,37 @@ a{color:inherit;text-decoration:none}
 .pg-open:focus{outline:none;border-color:var(--accent)}
 .pg-snote{margin-top:12px;font-size:12px;color:var(--muted)}
 @media(max-width:760px){.pg-tasktabs{order:3;width:100%}.pg-topright{order:2}}
+/* Syntax colors remain legible over evidence highlight bands. */
+.tok-keyword{color:#c99bf5}.tok-string{color:#9fc98c}.tok-number{color:#e6b680}.tok-function{color:#e6ce86}.tok-type{color:#70d1c0}.tok-builtin{color:#8dbde9}.tok-self{color:#e6a17f}.tok-literal{color:#e6a17f}.tok-operator{color:#d0a3dd}.tok-comment{color:#7f8d9c;font-style:italic}.tok-interpolation{color:#80cbe0}
+/* Source-linked terminal architecture map. */
+.architecture-map.smap{min-width:740px;margin:0;padding:16px 36px 22px;border:0;border-radius:0;background:#000;color:#dce1e8;font-size:13px;overflow:visible}
+.architecture-map .smap-top{font-size:14px;line-height:1.8;margin-bottom:16px;gap:20px;background:#000}
+.architecture-map .smap-top .r{font-size:11px;color:#566777;white-space:nowrap}
+.architecture-map .smap-meta{font-size:13px;display:inline-block;background:#111115;margin:0 0 20px;color:#9297a6}
+.architecture-stages-label{font-size:12px;color:#9297a6;position:relative;z-index:3;background:#000;margin:0 0 5px;display:table}
+.architecture-map .chiprow{margin-bottom:34px;gap:8px;background:#000;width:fit-content}
+.architecture-map .schip{font:12px var(--font-mono);padding:3px 7px;border:0;border-radius:0;cursor:pointer}
+.architecture-map .schip:hover{outline:1px solid #a3a9b3}.stage-chip-0{background:#15333b!important;color:#b2edf3!important}.stage-chip-1{background:#163a31!important;color:#b8eedf!important}.stage-chip-2{background:#30273f!important;color:#ded1f5!important}.stage-chip-3{background:#392f16!important;color:#f6e0a1!important}
+.architecture-stage{position:relative;border:1px solid #293d4b;border-radius:3px;padding:16px 15px;margin:0 0 66px;min-height:102px}
+.architecture-stage h4{position:absolute;top:-14px;left:11px;margin:0;padding:1px 7px;background:#08090b;color:#e8c648;font:13px var(--font-mono);z-index:3}
+.architecture-stage.is-focused{border-color:#c3a84b;box-shadow:0 0 0 1px #8a763e}
+.architecture-cards{display:flex;justify-content:space-between;gap:20px;position:relative;z-index:3}
+.architecture-card.sbox{display:block;position:relative;width:225px;min-width:225px;padding:11px 12px;text-align:left;border-radius:3px;box-shadow:0 0 0 7px #1b2634;border:1px solid #5794ce;background:#192433;cursor:pointer;transition:filter .15s}
+.architecture-card.sbox:hover{filter:brightness(1.25);outline:1px solid #eee}
+.architecture-card.sbox:focus-visible{outline:2px solid #efc55d;outline-offset:5px}
+.architecture-card.server{border-color:#2cbd92;background:#142c25;box-shadow:0 0 0 7px #17352d}
+.architecture-card.router{border-color:#909ba8;background:#24272c;box-shadow:0 0 0 7px #242830}
+.architecture-card.page{border-color:#cc647d;background:#2d1e24;box-shadow:0 0 0 7px #332127}
+.architecture-card .nm{font:14px var(--font-mono);color:#eef1f6;gap:7px;line-height:1.5}
+.architecture-card .ic{color:#68baff;font-size:15px}.architecture-card.server .ic{color:#2ad3a0}.architecture-card.page .ic{color:#f57895}.architecture-card.router .ic{color:#aebecf}
+.architecture-card .tag{color:#111!important;font:13px var(--font-mono);padding:0 2px;border-radius:0}
+.architecture-card .pth{display:block;font:12px/1.7 var(--font-mono);color:#bbc4d3;margin:0 0 0 21px}
+.architecture-map .smap-conns{z-index:2}
+.architecture-map .smap-foot{border:0;margin:0;padding:0;font:12px/1.9 var(--font-mono);background:#000;color:#8f98aa;display:table;z-index:3}
+.pg-cl.source-focus{outline:1px solid #d0a855;background:#302916}
+.pg-snapshot-note{font:12px/1.8 var(--font-mono);color:#93a0b0;margin:0 0 24px}
+#pgLiveHost{max-width:1100px;margin:0 auto}
+#pgLiveHost .snaprow{gap:24px}#pgLiveHost .pg-snap .body{padding:48px 16px;font-size:25px}
 /* Claude-style composer: output scrolls independently from the pinned input. */
 #playground{padding-top:0}
 .pg-shell{height:100vh;height:100dvh;max-width:none;margin:0;border:0;border-radius:0;box-shadow:none}
@@ -379,7 +410,7 @@ a{color:inherit;text-decoration:none}
           <button class="pg-send" id="pgSend" type="button" aria-label="Send message" title="Send message (Enter)">↑</button>
         </div>
         <div class="pg-agent-status" id="pgAgentStatus" hidden><span class="pg-mode">⏵⏵ simulation mode</span><span id="pgAgentName">Claude Code</span><span class="pg-status-path" id="pgStatusPath"></span></div>
-        <div class="pg-composer-help">Enter to send <span aria-hidden="true">·</span> Shift+Enter for a new line <span aria-hidden="true">·</span> No real commands are executed</div>
+        <div class="pg-composer-help" id="pgComposerHelp">Enter to send <span aria-hidden="true">·</span> Shift+Enter for a new line <span aria-hidden="true">·</span> No real commands are executed</div>
         <div class="pg-suggests" id="pgSuggests"></div>
       </div>
     </div>
@@ -388,6 +419,7 @@ a{color:inherit;text-decoration:none}
 
     <div class="pg-after" id="pgAfter"></div>
   </section>
+<script src="syntax-highlight.js"></script>
 <script>
 /* ===== Simulated playground (interactive terminal + evidence workspace) ===== */
 (function(){
@@ -398,11 +430,11 @@ a{color:inherit;text-decoration:none}
   var ws=document.getElementById('pgWs'),after=document.getElementById('pgAfter');
   var ANNC=['#c792ea','#6fb4f2','#6fd38a'];
   var SHORT={c1:'$pg review order_total for removable logic',c2:'$pg does the shipping fee follow the policy?',c3:'$pg Blank name should show Hello, friend!'};
-  var FREE_EX={c1:['$pg show me the simplified order_total','$pg run the example'],c2:['$pg what input proves the bug?','$pg run checkout.py 55'],c3:['$pg show the live page for both links','$pg what exactly did you change?']};
-  var FREE_SUM={c1:'The only removable logic is the duplicate return branch on lines 13–14 — both paths return the same total.',c2:'The shipping fee is taken from the raw subtotal on line 17 instead of the discounted amount, so $50–$59 orders ship free by mistake.',c3:'The greeting now falls back to "friend" on line 15 when the name is blank, and Sam is unchanged.'};
+  var FREE_EX={c1:['$pg show me the simplified order_total','$pg run the example'],c2:['$pg what input proves the bug?','$pg run checkout.py 55'],c3:['$pg show the before-and-after snapshots','$pg what exactly did you change?']};
+  var FREE_SUM={c1:'The only removable logic is the duplicate return branch on lines 13–14 — both paths return the same total.',c2:'The shipping fee is taken from the raw subtotal on line 17 instead of the discounted amount, so $50–$59 orders ship free by mistake.',c3:'Inside greeting(), lines 7–8 use if not name to assign "friend" before returning the greeting. Sam is unchanged.'};
   var cur='c1',runId=0,selIdx=0;
   function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-  function codeHTML(raw){var m=raw.match(/^(\s*)(#.*)$/);if(m)return esc(m[1])+'<span class="cm">'+esc(m[2])+'</span>';return esc(raw)||'&nbsp;';}
+  function codeHTML(raw){return window.PageGuideSyntax?window.PageGuideSyntax.highlight(raw):(esc(raw)||'&nbsp;');}
   function copy(txt){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).catch(function(){});}if(typeof showToast==='function')showToast('Copied to clipboard');}
 
   var F={
@@ -491,32 +523,32 @@ a{color:inherit;text-decoration:none}
           +'<p><b>See the flow:</b> open <span class="cmd">[G Diagram]</span> for the full request path.</p>'
           +'<p class="foot">No code was changed yet. Click a citation to inspect the evidence; press <b>q</b> or <b>Esc</b> to close.</p>'},
         {short:'$pg Blank name should show Hello, friend!',edit:true,
-         intro:'I’ll make the one-line change to app.py.',tools:[{n:'Edit',a:'app.py:15',r:'greeting(name or "friend")'},{n:'$pg snapshot',a:'/hello (blank name)',r:'Hello, friend!'}],
+         intro:'I’ll add an explicit empty-name check inside greeting().',tools:[{n:'Edit',a:'app.py:6–9',r:'if not name: name = "friend"'},{n:'$pg snapshot',a:'/hello (blank name)',r:'Hello, friend!'}],
          answer:'<div class="t">Explaining the change I made</div>'
-          +'<div class="hd">One-line edit applied</div>'
-          +'<p><span class="pg-cite" data-ann="1">app.py:15</span> now falls back to <span class="fn">"friend"</span> when the name is blank:</p>'
-          +'<div class="fence"><div class="fl">```python</div><div class="fc">    body = greeting(name <span class="kw">or</span> "friend")</div><div class="fl">```</div></div>'
+          +'<div class="hd">Empty-name check added inside greeting()</div>'
+          +'<p><span class="pg-cite" data-ann="1">app.py:7–8</span> now checks for an empty name and assigns <span class="fn">"friend"</span> before returning the greeting:</p>'
+          +'<div class="fence"><div class="fl">```python</div><div class="fc"><span class="kw">def</span> greeting(name):\n    <span class="kw">if not</span> name:\n        name = "friend"\n    <span class="kw">return</span> f"Hello, {name}!"</div><div class="fl">```</div></div>'
           +'<p>A blank name becomes <span class="kw">friend</span>; a real name like Sam is left unchanged.</p>'
-          +'<p><b>Verify:</b> <span class="cmd">open http://127.0.0.1:8765/</span></p>'
+          +'<p><b>Verify:</b> inspect the saved before-and-after snapshots.</p>'
           +'<ul><li>Visit as Sam: Hello, Sam!</li><li>Visit without a name: Hello, friend! (<span class="pg-cite" data-ann="2" data-tool="live">webpage snapshot</span>)</li></ul>'
-          +'<p class="foot">Open the evidence for the diagram and live page; press <b>q</b> or <b>Esc</b> to close.</p>'}
+          +'<p class="foot">Open the evidence for the diagram and saved snapshots; press <b>q</b> or <b>Esc</b> to close.</p>'}
       ],
-      evLabel:'app.py L15',
-      run:{'app.py':['Open http://127.0.0.1:8765/ in your browser.','(server simulated — use the [W Live] tab inside the evidence workspace)']},
+      evLabel:'app.py · greeting()',
+      run:{'app.py':['Open http://127.0.0.1:8765/ in your browser.','(server simulated — use the [W Snapshots] tab inside the evidence workspace)']},
       ws:{mainFile:'app.py',block:[10,15],focus:[13,14,15],
-        files:{'app.py':{lines:F.c3_app,after:'            body = greeting(name or "friend")'},'guide.html':{lines:F.c3_guide},'README.md':{lines:F.c3_readme}},
+        files:{'app.py':{lines:F.c3_app},'guide.html':{lines:F.c3_guide},'README.md':{lines:F.c3_readme}},
         ann:[
           {t:'THE GREETING FUNCTION',x:'greeting(name) on line 7 returns f"Hello, {name}!". Whatever value it receives is placed into the text.',lines:[6,7],focus:7},
-          {t:'THE GREETING CALL (LINE 15)',x:'Line 15 builds the response body with greeting(...). The one-line change passes name or "friend", so a blank name falls back to "friend" while a real name is kept.',lines:[15],focus:15},
-          {t:'BOTH LINKS BEHAVE AS ASKED',x:'Visit as Sam sends ?name=Sam and shows Hello, Sam!. Visit without a name sends no name; after the change it shows Hello, friend!. Confirm on the Live tab.',lines:[13,14,15],focus:14}
+          {t:'THE GREETING CALL (LINE 15)',x:'Line 15 passes the query name directly to greeting(). Before the change, a missing name produces Hello, !.',lines:[15],focus:15},
+          {t:'BOTH LINKS BEHAVE AS ASKED',x:'Visit as Sam sends ?name=Sam and shows Hello, Sam!. Visit without a name sends no name; after the change it shows Hello, friend!. Compare the unnamed visit in the Snapshots tab; Sam’s unchanged behavior is explained by the code.',lines:[13,14,15],focus:14}
         ],
         diagram:'c3',live:true},
-      check:{q:'Would you accept this change? Check both links, and point to the code that explains what you saw.',
-        opts:[{correct:true,html:'Accept — line 15 now passes <code>name or "friend"</code>, so a blank name shows <b>Hello, friend!</b> and <code>?name=Sam</code> is unchanged.'},
+      check:{q:'Would you accept this change? Compare the saved snapshots and inspect the greeting function.',
+        opts:[{correct:true,html:'Accept — <code>if not name</code> assigns <code>"friend"</code> only when the name is empty, while Sam keeps his name.'},
           {html:'Reject — Sam now sees the fallback instead of his name.'},
           {html:'Reject — a blank visitor still sees <b>Hello, !</b>'}],
-        ok:'Agreed. On the Live tab, “Visit without a name” renders <b>Hello, friend!</b> and “Visit as Sam” still renders <b>Hello, Sam!</b> — both match line 15, where <code>name or "friend"</code> only substitutes when the name is empty.',
-        bad:'Open the Live tab and click both links, then toggle Before / After. Sam still sees <b>Hello, Sam!</b> and the blank visitor now sees <b>Hello, friend!</b> — the change does exactly what was asked.'},
+        ok:'Agreed. The before-and-after snapshots show the unnamed visit changing to Hello, friend!. The explicit if not name branch on lines 7–8 only replaces an empty name; Sam skips that branch.',
+        bad:'Compare the saved before-and-after snapshots, then inspect lines 7–9. Only an empty name is replaced with friend before the greeting is returned.'},
       survey:{rows:[{type:'head',label:'How useful was each for understanding how the app produces a greeting?'},
           {type:'rate',id:'c3-u-ex',label:'Code explanation box'},
           {type:'rate',id:'c3-u-dg',label:'Diagram'},
@@ -528,6 +560,7 @@ a{color:inherit;text-decoration:none}
     }
   };
 
+  function greetingSource(edited){var lines=F.c3_app.slice();if(edited)lines.splice(6,0,'    if not name:','        name = "friend"');return lines;}
   function T(){return TASKS[cur];}
   // Let the host survey advance only after completed agent output is inspected.
   function notifySurvey(t,step){
@@ -548,6 +581,7 @@ a{color:inherit;text-decoration:none}
     document.getElementById('pgAgentStatus').hidden=!active;
     document.getElementById('pgAgentName').textContent=t.st.agentMode==='codex'?'Codex CLI':'Claude Code';
     document.getElementById('pgStatusPath').textContent=pathStr(t);
+    document.getElementById('pgComposerHelp').textContent=t.st.agentMode==='codex'?'Suggestions fill the prompt · Press Enter to send · Shift+Enter for a new line':'Enter to send · Shift+Enter for a new line · No real commands are executed';
     if(active){ps1.textContent='❯';input.placeholder='Ask '+(t.st.agentMode==='codex'?'Codex':'Claude Code')+' anything…';}
     else{ps1.innerHTML='<span class="dir">'+pathStr(t)+'</span> %';input.placeholder='Type a command, or choose a suggestion below…';}
   }
@@ -569,13 +603,14 @@ a{color:inherit;text-decoration:none}
   function doCat(arg){var t=T();
     if(!inRepo(t)){out('cat: '+esc(arg||'')+': No such file or directory (cd into '+t.repo+' first)','err');return;}
     if(!arg||!t.files[arg]){out('cat: '+esc(arg||'')+': No such file or directory','err');return;}
-    t.files[arg].forEach(function(l){out('<span class="dim">'+(l===''?'&nbsp;':codeHTML(l))+'</span>');});
+    var source=t.id==='c3'&&arg==='app.py'?greetingSource(t.st.edited):t.files[arg];
+    source.forEach(function(l){out('<span class="dim">'+(l===''?'&nbsp;':codeHTML(l))+'</span>');});
   }
   function doPython(arg){var t=T();
     if(!inRepo(t)){out('python3: can’t open file '+esc(arg||'')+' (cd into '+t.repo+' first)','err');return;}
     if(t.id==='c1'&&arg==='order.py'){out('One shirt: $20');out('Two shirts: $35');return;}
     if(t.id==='c2'&&arg==='checkout.py'){out('usage: checkout.py [-h] subtotal','err');out('checkout.py: error: the following arguments are required: subtotal','err');return;}
-    if(t.id==='c3'&&arg==='app.py'){out('Open http://127.0.0.1:8765/ in your browser.');out('<span class="dim">(server simulated — open the evidence workspace and use the [W Live] tab)</span>');return;}
+    if(t.id==='c3'&&arg==='app.py'){out('Open http://127.0.0.1:8765/ in your browser.');out('<span class="dim">(server simulated — open the evidence workspace and use the [W Snapshots] tab)</span>');return;}
     out('python3: can’t open file '+esc(arg||''),'err');
   }
   function doPythonArgs(parts){var t=T();
@@ -636,7 +671,7 @@ a{color:inherit;text-decoration:none}
     if(/diagram|architecture|flow|map|trace|request/.test(p))
       return '<div class="hd">Request flow</div><p>I mapped the components with PageGuide. Open the system map: <span class="pg-cite" data-ann="0" data-tool="diagram">[G Diagram]</span>.</p><p class="foot">Press q or Esc to close.</p>';
     if(t.id==='c3'&&/live|page|browser|webpage|snapshot|render|link/.test(p))
-      return '<div class="hd">Live result</div><p>I captured both homepage links as snapshots: <span class="pg-cite" data-ann="2" data-tool="live">webpage snapshot</span>.</p><p class="foot">Press q or Esc to close.</p>';
+      return '<div class="hd">Saved webpage snapshots</div><p>I captured the unnamed visit before and after the change: <span class="pg-cite" data-ann="2" data-tool="live">webpage snapshot</span>.</p><p class="foot">Press q or Esc to close.</p>';
     if(/run|test|execute|python|try|prove|input|reproduce/.test(p)){
       var cmd=t.id==='c2'?'checkout.py 55':t.id==='c1'?'order.py':'app.py';
       return '<div class="hd">Reproduction</div><p>Run <span class="cmd">python3 '+cmd+'</span> to confirm; the captured output is in the evidence ('+cite(last,t.evLabel)+').</p><p class="foot">Type <span class="yel">/exit</span> to drop to a shell and run it yourself.</p>';}
@@ -694,7 +729,7 @@ a{color:inherit;text-decoration:none}
   }
   function renderWsCode(t){
     var fn=t.st.wsFile,f=t.ws.files[fn],lines=f.lines.slice();
-    if(t.id==='c3'&&fn==='app.py'&&f.after)lines[14]=f.after;
+    if(t.id==='c3'&&fn==='app.py')lines=greetingSource(t.st.edited);
     var isMain=(fn===t.ws.mainFile);
     var annOf={};if(isMain){t.ws.ann.forEach(function(a,i){a.lines.forEach(function(n){(annOf[n]=annOf[n]||[]).push(i);});});}
     var selLines={};if(isMain&&selIdx>=0){t.ws.ann[selIdx].lines.forEach(function(n){selLines[n]=1;});}
@@ -712,7 +747,7 @@ a{color:inherit;text-decoration:none}
     var tools='<button class="pg-wbtn" data-tool="diagram">[G Diagram]</button>'
       +'<button class="pg-wbtn" data-tool="files">[T Files]</button>'
       +'<button class="pg-wbtn" data-tool="note">[V Note]</button>'
-      +(t.ws.live?'<button class="pg-wbtn" data-tool="live">[W Live]</button>':'')
+      +(t.ws.live?'<button class="pg-wbtn" data-tool="live">[W Snapshots]</button>':'')
       +'<button class="pg-wbtn" data-tool="help">[? Help]</button>'
       +'<span class="pg-ws-rev" id="pgRev">'+revN+'/'+tot+' reviewed</span>';
     var anns=t.ws.ann.map(function(a,i){return '<div class="pg-ann'+(i===selIdx?' on':'')+'" data-i="'+i+'" style="--ac:'+ANNC[i]+'">'
@@ -732,7 +767,7 @@ a{color:inherit;text-decoration:none}
       +'<div class="pg-ws-code" id="pgWsCodeC"><div id="pgWsCode">'+renderWsCode(t)+'</div></div>'
       +'<div class="pg-ws-anncol"><div class="h">── ANNOTATIONS ──</div>'+anns+'</div>'
       +'</div>'
-      +'<div class="pg-ws-foot">Q close · click an annotation to highlight its lines · Tab cycles · [G] diagram · [T] files'+(t.ws.live?' · [W] live page':'')+'</div>';
+      +'<div class="pg-ws-foot">Q close · click an annotation to highlight its lines · Tab cycles · [G] diagram · [T] files'+(t.ws.live?' · [W] snapshots':'')+'</div>';
   }
   function fileList(t){
     var h='<div class="h">FILES</div>';Object.keys(t.ws.files).forEach(function(fn){
@@ -742,7 +777,20 @@ a{color:inherit;text-decoration:none}
   function railHTML(t){return t.ws.ann.map(function(a,i){var on=(i===selIdx),rev=t.st.reviewed[i];
     return '<button class="pg-rdot'+(on?' on':'')+'" data-rdot="'+i+'" type="button" style="--ac:'+ANNC[i]+'" title="'+esc(a.t)+'"><span class="nn">'+(i+1)+'</span><span class="d">'+(rev?'●':'○')+'</span></button>';}).join('');}
   function updateRail(t){var r=ws.querySelector('#pgWsRail');if(r)r.innerHTML=railHTML(t);}
-  function openWs(initIdx){var t=T();selIdx=(typeof initIdx==='number'&&initIdx>=0&&initIdx<t.ws.ann.length)?initIdx:0;t.st.reviewed[selIdx]=true;
+  function openWs(initIdx){var t=T();
+    if(t.id==='c3'){
+      var edited=t.st.edited;
+      t.ws.block=edited?[6,9]:[6,7];t.ws.focus=edited?[7,8,9]:[7,14,15];
+      t.ws.ann[0].x=edited?'greeting(name) on lines 6–9 checks for an empty name, then line 9 returns f"Hello, {name}!". The returned string uses the original name or the explicitly assigned fallback.':'greeting(name) on line 7 returns f"Hello, {name}!". Whatever value it receives is placed into the text.';
+      t.ws.ann[0].lines=edited?[6,7,8,9]:[6,7];t.ws.ann[0].focus=edited?9:7;
+      t.ws.ann[1].t=edited?'THE EMPTY-NAME CHECK (LINES 7–8)':'THE GREETING CALL (LINE 15)';
+      t.ws.ann[1].x=edited?'Line 7 checks if not name. Only when the name is empty does line 8 assign name = "friend". Line 9 then returns the greeting. Sam is not empty, so his name is unchanged.':'Line 15 passes name directly to greeting(). A missing name is an empty string, so an unnamed visit currently produces Hello, !.';
+      t.ws.ann[1].lines=edited?[7,8]:[15];t.ws.ann[1].focus=edited?8:15;
+      t.ws.ann[2].t=edited?'BOTH VISITS BEHAVE AS ASKED':'CURRENT GREETING BEHAVIOR';
+      t.ws.ann[2].x=edited?'The route still passes name directly to greeting() on line 17. A missing name is handled by the if not name branch inside greeting(); Sam skips that branch. Compare the unnamed visit in the saved snapshots.':'Visit as Sam sends ?name=Sam and shows Hello, Sam!. Without a name, the route passes an empty string and shows Hello, !. No change has been made yet.';
+      t.ws.ann[2].lines=edited?[15,16,17]:[13,14,15];t.ws.ann[2].focus=edited?17:14;
+    }
+    selIdx=(typeof initIdx==='number'&&initIdx>=0&&initIdx<t.ws.ann.length)?initIdx:0;t.st.reviewed[selIdx]=true;
     ws.hidden=false;ws.innerHTML=wsHTML(t);document.body.style.overflow='hidden';
     ws.querySelector('#pgWsFiles').innerHTML=fileList(t);updateRail(t);
     bindWs(t);afterWsReady(t);
@@ -784,7 +832,7 @@ a{color:inherit;text-decoration:none}
     +'<div><b style="color:var(--term-fg)">Tab / Shift-Tab</b> — next / previous evidence</div>'
     +'<div><b style="color:var(--term-fg)">1 2 3</b> — jump to an annotation</div>'
     +'<div><b style="color:var(--term-fg)">[ ]</b> — previous / next file</div>'
-    +'<div><b style="color:var(--term-fg)">G T V W</b> — diagram / files / note / live</div>'
+    +'<div><b style="color:var(--term-fg)">G T V W</b> — diagram / files / note / snapshots</div>'
     +'<div><b style="color:var(--term-fg)">Esc or Q</b> — close</div></div>');}
   function showNote(t){closePane();var all=t.ws.ann.map(function(a,i){return (i+1)+'. '+a.t+'\n'+a.x;}).join('\n\n');
     pane('<h3 style="margin:0 0 14px;font-family:var(--font-display);color:var(--term-fg)">Notes</h3>'
@@ -795,7 +843,7 @@ a{color:inherit;text-decoration:none}
 
   function dbox(name,idx,path,color,ann){return '<div class="sbox" data-didx="'+idx+'"'+(ann!=null?' data-ann="'+ann+'"':'')+'><div class="nm"><span class="ic">◈</span>'+name+'<span class="tag" style="color:'+color+'">['+idx+']</span></div><div class="pth">'+esc(path)+'</div></div>';}
   var SMAPCONNS={c1:[{f:1,t:2},{f:1,t:3},{f:1,t:4},{f:1,t:5}],c2:[{f:4,t:1},{f:1,t:2},{f:1,t:3,bad:1}],c3:[{f:7,t:4},{f:4,t:3},{f:3,t:6},{f:4,t:5},{f:5,t:2},{f:2,t:6}]};
-  function drawSmapConns(root,t){var smap=root.querySelector('.smap'),svg=root.querySelector('.smap-conns');if(!smap||!svg)return;
+  function drawSmapConns(root,t){if(t.id==='c3'){drawArchitectureConns(root);return;}var smap=root.querySelector('.smap'),svg=root.querySelector('.smap-conns');if(!smap||!svg)return;
     var rr=smap.getBoundingClientRect();svg.setAttribute('viewBox','0 0 '+rr.width+' '+rr.height);svg.setAttribute('width',rr.width);svg.setAttribute('height',rr.height);
     var p='';(SMAPCONNS[t.id]||[]).forEach(function(c){
       var a=smap.querySelector('.sbox[data-didx="'+c.f+'"]'),b=smap.querySelector('.sbox[data-didx="'+c.t+'"]');if(!a||!b)return;
@@ -812,21 +860,39 @@ a{color:inherit;text-decoration:none}
   }
   function arrowTo(x,y,dir,col){var pts=dir==='down'?(x-4)+' '+(y-6)+' '+(x+4)+' '+(y-6)+' '+x+' '+y:dir==='up'?(x-4)+' '+(y+6)+' '+(x+4)+' '+(y+6)+' '+x+' '+y:(x-6)+' '+(y-4)+' '+(x-6)+' '+(y+4)+' '+x+' '+y;return '<polygon points="'+pts+'" fill="'+col+'"/>';}
   function rel(a,arrow,b,label,cls){return '<span class="r2"><span class="'+(cls||'a')+'">['+a+']</span>'+arrow+'<span class="'+(cls||'a')+'">['+b+']</span> '+label+'</span>';}
+  function architectureCard(name,id,path,tone,tag,icon,file,line){return '<button type="button" class="sbox architecture-card '+tone+'" data-didx="'+id+'" data-source-file="'+file+'" data-source-line="'+line+'"><span class="nm"><span class="ic">'+icon+'</span>'+name+'<span class="tag" style="background:'+tag+'">['+id+']</span></span><span class="pth">'+path+'</span></button>';}
+  function architectureStage(id,title,cards){return '<section class="architecture-stage" data-stage="'+id+'"><h4>'+id+' · '+title+'</h4><div class="architecture-cards">'+cards+'</div></section>';}
+  function architectureDiagram(t){var card=architectureCard,shift=t.st.edited?2:0;return '<div class="smap architecture-map"><svg class="smap-conns" aria-hidden="true"></svg>'
+    +'<div class="smap-top"><span>HELLO PLAYGROUND ARCHITECTURE AND REVIEW EVIDENCE</span><span class="r">PAGEGUIDE / TERMINAL</span></div>'
+    +'<div class="smap-meta">SYSTEM MAP · 6 components · 6 relationships</div>'
+    +'<div class="architecture-stages-label">STAGES · click to focus</div><div class="chiprow">'
+    +['HTTP entry','Hello route','Guide route','HTTP output'].map(function(label,i){return '<button class="schip stage-chip-'+i+'" data-stage-focus="0'+(i+1)+'">0'+(i+1)+' '+label+'</button>'+(i<3?'<span class="ar">→</span>':'');}).join('')+'</div>'
+    +architectureStage('01','HTTP ENTRY',card('Server',7,'app.py L'+(30+shift)+'–'+(32+shift),'server','#b49aff','⚙','app.py',30+shift)+card('Router',4,'app.py L'+(11+shift)+'–'+(15+shift),'router','#f0cd65','◉','app.py',13+shift))
+    +architectureStage('02','HELLO ROUTE',card('Greeting',3,'app.py L6–'+(7+shift),'function','#80e1a2','◇','app.py',7+shift))
+    +architectureStage('03','GUIDE ROUTE',card('Guide loader',5,'app.py L'+(17+shift)+'–'+(19+shift),'function','#ed9ed0','◇','app.py',18+shift)+card('Guide page',2,'guide.html L5–8','page','#8ec8ff','■','guide.html',6))
+    +architectureStage('04','HTTP OUTPUT',card('Response',6,'app.py L'+(24+shift)+'–'+(27+shift),'page','#ffc274','■','app.py',25+shift))
+    +'<div class="smap-foot">STAGE HANDOFFS<br/>[7]→[4] Server · dispatches request · Router<br/>[4]→[3] Router · passes name · Greeting<br/>[3]→[6] Greeting · returns greeting · Response<br/>[4]→[5] Router · selects guide · Guide loader<br/>[5]→[2] Guide loader · reads page · Guide page<br/>[2]→[6] Guide page · returns HTML · Response</div></div>';}
+  function drawArchitectureConns(root){var map=root.querySelector('.architecture-map'),svg=root.querySelector('.smap-conns');if(!map||!svg)return;var bounds=map.getBoundingClientRect(),w=bounds.width,h=bounds.height;svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.setAttribute('width',w);svg.setAttribute('height',h);
+    function box(id){var r=map.querySelector('[data-didx="'+id+'"]').getBoundingClientRect();return {l:r.left-bounds.left,r:r.right-bounds.left,t:r.top-bounds.top,b:r.bottom-bounds.top,x:r.left-bounds.left+r.width/2,y:r.top-bounds.top+r.height/2};}
+    function label(x,y,text,color,rotate){var width=text.length*7+12;return '<g transform="translate('+x+' '+y+') rotate('+(rotate||0)+')"><rect x="'+(-width/2)+'" y="-12" width="'+width+'" height="19" fill="#08090b"/><text text-anchor="middle" font-family="monospace" font-size="12" fill="'+color+'">'+text+'</text></g>';}
+    var paths='',labels='';[
+      {f:7,t:4,label:'dispatches request',color:'#b49aff',route:'across'},
+      {f:4,t:3,label:'passes name',color:'#edce65'},
+      {f:3,t:6,label:'returns greeting',color:'#80e1a2',route:'left'},
+      {f:4,t:5,label:'selects guide',color:'#ed9ed0',route:'right'},
+      {f:5,t:2,label:'reads page',color:'#ed9ed0',route:'across'},
+      {f:2,t:6,label:'returns HTML',color:'#8ec8ff'}
+    ].forEach(function(edge){var a=box(edge.f),b=box(edge.t),d,x,y,dir='down',lx,ly,rotation=0;
+      if(edge.route==='across'){x=b.l-10;y=b.y;d='M'+a.r+' '+a.y+' H'+x;dir='right';lx=(a.r+b.l)/2;ly=a.y-14;}
+      else if(edge.route==='left'){var corridor=13;x=b.l-10;y=b.y;d='M'+a.l+' '+a.y+' H'+corridor+' V'+b.y+' H'+x;dir='right';lx=corridor+5;ly=(a.y+b.y)/2;rotation=-90;}
+      else if(edge.route==='right'){var corridor=w-13,bend=b.t-28;x=b.x;y=b.t-10;d='M'+a.r+' '+a.y+' H'+corridor+' V'+bend+' H'+b.x+' V'+y;lx=corridor-5;ly=(a.y+bend)/2;rotation=90;}
+      else{var mid=(a.b+b.t)/2;x=b.x;y=b.t-10;d='M'+a.x+' '+a.b+' V'+mid+' H'+b.x+' V'+y;lx=(a.x+b.x)/2;ly=mid-11;}
+      paths+='<path data-route="'+edge.f+'-'+edge.t+'" d="'+d+'" fill="none" stroke="'+edge.color+'" stroke-width="1" stroke-dasharray="3 2"/>'+arrowTo(x,y,dir,edge.color);labels+=label(lx,ly,edge.label,edge.color,rotation);
+    });svg.innerHTML=paths+labels;
+  }
   var GB='grid-template-columns:repeat(2,minmax(132px,1fr))';
   function diagramHTML(t){
-    if(t.id==='c3')return '<div class="smap"><svg class="smap-conns"></svg>'
-      +'<div class="smap-top"><span>HELLO PLAYGROUND · ARCHITECTURE &amp; REVIEW EVIDENCE</span><span class="r">PAGEGUIDE / TERMINAL</span></div>'
-      +'<div class="smap-meta">SYSTEM MAP · 6 components · 6 relationships</div>'
-      +'<div class="chiprow"><span class="lbl">STAGES</span><span class="schip">01 HTTP entry</span><span class="ar">→</span><span class="schip">02 Hello route</span><span class="ar">→</span><span class="schip">03 Guide route</span><span class="ar">→</span><span class="schip">04 HTTP output</span></div>'
-      +'<div class="stage-l">01 · HTTP entry</div><div class="boxes" style="'+GB+'">'+dbox('Server',7,'app.py L30-32','#c792ea')+dbox('Router',4,'app.py L11-15','#f0c674')+'</div>'
-      +'<div class="rels">'+rel(7,'→',4,'dispatches request')+'</div>'
-      +'<div class="stage-l">02 · Hello route</div><div class="boxes" style="'+GB+'">'+dbox('Greeting',3,'app.py L6-7','#6fd38a',0)+'</div>'
-      +'<div class="rels">'+rel(4,'→',3,'passes name','g')+rel(3,'→',6,'returns greeting')+'</div>'
-      +'<div class="stage-l">03 · Guide route</div><div class="boxes" style="'+GB+'">'+dbox('Guide loader',5,'app.py L17-19','#e39ff6')+dbox('Guide page',2,'guide.html L5-8','#6fb4f2')+'</div>'
-      +'<div class="rels">'+rel(4,'→',5,'selects guide')+rel(5,'→',2,'reads page')+'</div>'
-      +'<div class="stage-l">04 · HTTP output</div><div class="boxes" style="'+GB+'">'+dbox('Response',6,'app.py L24-27','#f0a0a0',2)+'</div>'
-      +'<div class="rels">'+rel(2,'→',6,'returns HTML')+'</div>'
-      +'<div class="smap-foot">STAGE HANDOFFS · [7]→[4] dispatches · [4]→[3] passes name · [3]→[6] returns greeting · [4]→[5] selects guide · [5]→[2] reads page · [2]→[6] returns HTML</div></div>';
+    if(t.id==='c3')return architectureDiagram(t);
     if(t.id==='c1')return '<div class="smap"><svg class="smap-conns"></svg>'
       +'<div class="smap-top"><span>SHIRT CHECKOUT · order_total REVIEW</span><span class="r">PAGEGUIDE / TERMINAL</span></div>'
       +'<div class="smap-meta">SYSTEM MAP · 5 components · 4 relationships</div>'
@@ -854,21 +920,13 @@ a{color:inherit;text-decoration:none}
     +'<div class="shot"><div class="bar"><span class="dotrow"><i></i><i></i><i></i></span><span class="u">'+url+'</span><span class="sv">◉ snapshot</span></div>'
     +'<div class="body">'+bodyHTML+'</div></div>'
     +'<figcaption>127.0.0.1:8765 · saved '+savedStamp()+'</figcaption></figure>';}
-  function renderLive(t,host){var clicked=t.st.clicked;
-    var o=clicked==='sam'?'Hello, Sam!':clicked==='blank'?'Hello, friend!':null;
-    host.innerHTML='<div class="pg-snaphdr">◉ WEBPAGE SNAPSHOT EVIDENCE · <span class="u">http://127.0.0.1:8765/hello</span> · saved '+savedStamp()+'</div>'
-      +'<div class="pg-live"><div class="pg-browser"><div class="pg-addr"><span class="dotrow"><i></i><i></i><i></i></span><span class="u">http://127.0.0.1:8765/</span></div>'
-      +'<div class="pg-page"><h1>Hello playground</h1><p class="lede">Click a link to capture its result from the running app (<b>after</b> the change).</p>'
-      +'<div class="links"><button class="pg-plink" data-link="sam" aria-pressed="'+(clicked==='sam')+'" type="button">Visit as Sam</button>'
-      +'<button class="pg-plink" data-link="blank" aria-pressed="'+(clicked==='blank')+'" type="button">Visit without a name</button></div>'
-      +'<div class="pg-render"><div class="rlbl">'+(clicked?'GET '+(clicked==='sam'?'/hello?name=Sam':'/hello'):'response')+'</div>'
-      +'<div class="rout">'+(o?(clicked==='blank'?'Hello, <span class="fri">friend</span>!':esc(o)):'<span style="color:#8a96a6">Click a link above</span>')+'</div></div></div></div>'
-      +'<div class="pg-snaps"><div class="sh">SAVED SNAPSHOTS · “Visit without a name”</div>'
-      +'<div class="snaprow">'
+  function renderLive(t,host){
+    host.innerHTML='<div class="pg-snaphdr">◉ SAVED WEBPAGE SNAPSHOTS · <span class="u">http://127.0.0.1:8765/hello</span></div>'
+      +'<p class="pg-snapshot-note">Static before-and-after evidence from this simulated session. These are saved captures, not an interactive webpage.</p>'
+      +'<div class="pg-snaps"><div class="sh">“Visit without a name”</div><div class="snaprow">'
       +snapcard('Before the change','/hello','Hello, !','before')
       +snapcard('After the change','/hello','Hello, <span class="fri">friend</span>!','after')
-      +'</div></div></div>';
-    host.querySelectorAll('.pg-plink').forEach(function(b){b.addEventListener('click',function(){t.st.clicked=b.getAttribute('data-link');renderLive(t,host);});});
+      +'</div></div>';
   }
 
   function switchWsFile(t,fn){if(!t.ws.files[fn])return;t.st.wsFile=fn;var isMain=(fn===t.ws.mainFile);if(isMain)selIdx=Math.min(selIdx,t.ws.ann.length-1);
@@ -892,6 +950,8 @@ a{color:inherit;text-decoration:none}
     var tb=e.target.closest('[data-tool]');if(tb){tool(t,tb.getAttribute('data-tool'),tb);return;}
     var cp=e.target.closest('[data-copyann]');if(cp){copy(t.ws.ann[+cp.getAttribute('data-copyann')].x);return;}
     var rd=e.target.closest('[data-rdot]');if(rd){selectAnn(t,+rd.getAttribute('data-rdot'));return;}
+    var stage=e.target.closest('[data-stage-focus]');if(stage){var map=stage.closest('.architecture-map');map.querySelectorAll('.architecture-stage').forEach(function(row){row.classList.toggle('is-focused',row.getAttribute('data-stage')===stage.getAttribute('data-stage-focus'));});map.querySelector('[data-stage="'+stage.getAttribute('data-stage-focus')+'"]').scrollIntoView({block:'center',behavior:'smooth'});return;}
+    var source=e.target.closest('.sbox[data-source-file]');if(source){var file=source.getAttribute('data-source-file'),line=source.getAttribute('data-source-line');closePane();switchWsFile(t,file);var target=ws.querySelector('.pg-cl[data-n="'+line+'"]');if(target){target.classList.add('source-focus');target.scrollIntoView({block:'center'});}return;}
     var sb=e.target.closest('.sbox[data-ann]');if(sb){closePane();selectAnn(t,+sb.getAttribute('data-ann'));return;}
     var an=e.target.closest('.pg-ann');if(an){selectAnn(t,+an.getAttribute('data-i'));return;}
     var wf=e.target.closest('[data-wfile]');if(wf){switchWsFile(t,wf.getAttribute('data-wfile'));return;}
@@ -973,8 +1033,9 @@ a{color:inherit;text-decoration:none}
   termOut.addEventListener('click',function(e){var c=e.target.closest('.pg-cite');if(!c)return;var a=c.getAttribute('data-ann');openWs(a!=null?+a:0);var tl=c.getAttribute('data-tool');if(tl)setTimeout(function(){tool(T(),tl);},30);});
   term.addEventListener('click',function(e){if(!e.target.closest('button,a,.pg-cite'))input.focus();});
   sugEl.addEventListener('click',function(e){var b=e.target.closest('.pg-sg');if(!b)return;var t=T();
-    if(b.hasAttribute('data-aprompt')){agentSubmit(shortOf(t));input.focus();return;}
-    var cmd=b.getAttribute('data-cmd');if(t.st.agentMode)agentSubmit(cmd);else execute(cmd);input.focus();});
+    var cmd=b.hasAttribute('data-aprompt')?shortOf(t):b.getAttribute('data-cmd');
+    if(t.st.agentMode==='codex'){input.value=cmd;input.style.height='auto';input.style.height=Math.min(140,Math.max(48,input.scrollHeight))+'px';input.focus();return;}
+    if(t.st.agentMode)agentSubmit(cmd);else execute(cmd);input.focus();});
   document.querySelectorAll('.pg-ttab').forEach(function(tb){tb.addEventListener('click',function(){switchTask(tb.getAttribute('data-task'));});});
   document.getElementById('pgReset').addEventListener('click',function(){var t=T();initState(t);var tb=document.querySelector('.pg-ttab[data-task="'+t.id+'"]');if(tb)tb.classList.remove('done');if(!ws.hidden)closeWs();switchTask(cur);});
   var fullBtn=document.getElementById('pgFull');

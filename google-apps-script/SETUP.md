@@ -1,0 +1,64 @@
+# Collect responses in Google Sheets (works with GitHub Pages)
+
+This saves **completed submissions** to your private Google Sheet and sends an email to **ronaldotruong2003@gmail.com**. Draft answers still autosave only in each participant’s browser. Every email uses the subject **PageGuide Terminal Study Responses**; each participant’s UUID is in the body, attachment, and sheet.
+
+## 1. Create the sheet and install the script
+
+1. Open https://sheets.new and name the spreadsheet **PageGuide Study Responses**.
+2. Keep sharing **Restricted**. Participants do not need access to the spreadsheet.
+3. Select **Extensions → Apps Script**.
+4. Replace the starter code in `Code.gs` with the entire contents of [`Code.gs`](Code.gs) from this directory.
+5. Save the project. Select **setupStudy** in the function dropdown and click **Run**.
+6. Authorize access to your spreadsheet and sending mail from your Google account. For your own unverified script, Google may show **Advanced → Go to [your project]**. Only proceed if this is the script you created and reviewed.
+7. Return to the spreadsheet. A **Responses** tab should exist with headings.
+
+## 2. Deploy as a Web app
+
+1. In Apps Script, select **Deploy → New deployment**.
+2. Click the gear next to **Select type**, then choose **Web app**.
+3. Set **Execute as: Me** (your Google account).
+4. Set **Who has access: Anyone** (not “Anyone with a Google account”).
+5. Click **Deploy** and authorize if prompted.
+6. Copy the **Web app URL**, ending in `/exec`, such as:
+   `https://script.google.com/macros/s/AKfy.../exec`
+7. Open that URL in an incognito window. It should display JSON with `"ready":true` without requiring sign-in.
+
+If your Workspace organization does not allow anonymous Web apps, use an account that allows them or a different backend.
+
+## 3. Connect GitHub Pages
+
+In https://github.com/BrianTruong23/pageguide-terminal-survey :
+
+1. **Settings → Secrets and variables → Actions → Variables → New repository variable**.
+2. Name: `VITE_GOOGLE_SCRIPT_URL`.
+3. Value: paste the full `/exec` Web app URL.
+4. Save it. This URL is public frontend configuration, **not a secret**. Never put a Google password or API key here.
+5. Under **Settings → Pages**, choose **GitHub Actions** as the source.
+6. Open **Actions → Deploy survey to GitHub Pages → Run workflow → Run workflow** to rebuild with the URL.
+
+Adding/changing a variable does not update an already-built site; rerun the workflow.
+
+For local testing, copy `.env.example` to `.env.local`, set `VITE_GOOGLE_SCRIPT_URL`, and restart `npm run dev`.
+
+## 4. Verify with a test participant
+
+1. Open the deployed survey in an incognito window and complete all sections.
+2. Press **Finish & submit responses**.
+3. Confirm the completion page says responses were saved.
+4. Verify a new row in the **Responses** tab. It contains IDs, answer columns, email status, and full JSON.
+5. Check the recipient inbox/spam for **PageGuide Terminal Study Responses**.
+6. Repeat in a different private browser session to confirm a different participant UUID.
+
+One browser profile retains the same participant ID, even after refresh. For a shared interview device, export any needed answers and clear this site’s local storage **between participants** (or use separate private sessions). Retrying the same submission does not add duplicate rows. Editing and finishing the study again creates a new submission row with the same participant ID.
+
+## Troubleshooting and operational limits
+
+- If saving succeeds but email fails, the responses remain in Sheets. Check the row’s email status. Google imposes daily mail and Apps Script execution quotas; quotas vary by account.
+- A network/CORS error can occur after Google has already saved the row. The website does **not** claim success for an unreadable response. Retry with the same submission ID to avoid duplicate rows. Do not change the fetch request to `mode: 'no-cors'`: that hides whether a save actually succeeded.
+- The frontend uses a `text/plain` POST to avoid a browser preflight request. Google ContentService redirects to a JSON response; test this from the actual deployed origin.
+- If the URL asks participants to sign in, redeploy with **Who has access: Anyone**, and use `/exec`, not `/dev`.
+- After changing the script, use **Deploy → Manage deployments → Edit → Version: New version → Deploy**. Saving code alone does not update the deployed version.
+- Do not rename/delete the response headings or change their order without updating the script. It finds duplicates using column C (Submission ID).
+- Do not publish the spreadsheet itself. Only the submission endpoint is public.
+- This public endpoint is suitable for a small, controlled research study, not an abuse-resistant public ingestion service. Anyone who knows its URL could send fabricated responses or consume your mail quota. Validation, fixed recipient, formula protection, and duplicate detection are included; for larger/public campaigns use CAPTCHA and a rate-limited backend.
+- The integration is not considered live until you deploy your own script, configure its URL, and verify a real submission. Local tests only use mocks and do not send email or contact Google.

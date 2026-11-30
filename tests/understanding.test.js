@@ -8,7 +8,7 @@ test('each of the three scenarios has one check with a valid correct answer and 
     assert.equal(check.choices.filter(choice => choice.id === check.correct).length, 1);
     assert.ok(check.choices.some(choice => choice.id === 'unsure'));
   }
-  assert.match(understandingChecks[0].choices.find(choice => choice.id === 'fallback').text, /if not name/);
+  assert.equal(understandingChecks[0].correct, 'fallback');
 });
 test('scores one answer per scenario and ignores removed step-level checks', () => {
   const values = understandingScores({

@@ -5,9 +5,9 @@ export const understandingChecks = [
     answerKey: 'understanding_0_2_choice',
     question: 'Why does the updated greeting show “Hello, friend!” for an unnamed visit while still showing “Hello, Sam!” for Sam?',
     choices: [
-      { id: 'all', text: 'The greeting function replaces every visitor’s name with "friend".' },
-      { id: 'fallback', text: 'Inside greeting(), if not name assigns "friend" only for an empty name. Sam skips that branch, then the function returns the greeting.' },
-      { id: 'link', text: 'The homepage links create the greeting text without using greeting().' },
+      { id: 'all', text: 'Everyone’s name is changed to “friend”.' },
+      { id: 'fallback', text: 'Only a missing name becomes “friend”. Sam keeps his name.' },
+      { id: 'link', text: 'The homepage links contain the full greeting text.' },
       { id: 'unsure', text: 'I’m not sure.' },
     ], correct: 'fallback',
   },

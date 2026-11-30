@@ -32,6 +32,7 @@ jobs:
         run: |
           test -s dist/pg-playground.html
           test -s dist/syntax-highlight.js
+          test -s dist/terminal-input.js
           test -s dist/examples/greeting-explanation.png
           test -s dist/examples/greeting-change-explanation.png
           test -s dist/examples/greeting-diagram.png

@@ -12,19 +12,39 @@ const FIELDS = [
   'rating0-accept-diagram', 'rating0-accept-code', 'rating0-accept-live', 'reflection0',
   'observation1-0', 'rating1-highlight', 'rating1-explanation', 'reflection1',
   'observation2-0', 'rating2-highlight', 'rating2-explanation', 'reflection2',
-  'trust', 'fit', 'improve', 'extra'
+  'trust', 'fit', 'improve', 'extra',
+  'taskOther', 'checkActions', 'checkDuration', 'checkFindings',
+  'timing_total_seconds', 'timing_A_seconds', 'timing_B_seconds', 'timing_C_seconds',
+  'timing_scenario_1_seconds', 'timing_scenario_2_seconds', 'timing_scenario_3_seconds',
+  'understanding_0_0_choice', 'understanding_0_1_choice', 'understanding_0_2_choice',
+  'understanding_1_0_choice', 'understanding_2_0_choice',
+  'understanding_0_0_correct', 'understanding_0_1_correct', 'understanding_0_2_correct',
+  'understanding_1_0_correct', 'understanding_2_0_correct',
+  'understanding_total_correct', 'understanding_total_answered'
 ];
+
+function responseHeaders_() {
+  return ['Received at (UTC)', 'Participant ID', 'Submission ID', 'Email status'].concat(FIELDS, ['Full response JSON']);
+}
+
+function ensureHeaders_(sheet) {
+  const desired = responseHeaders_();
+  if (sheet.getLastRow() === 0) { sheet.appendRow(desired); return desired; }
+  const existing = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  const missing = desired.filter(function(header) { return existing.indexOf(header) < 0; });
+  // Append new columns, preserving the positions and values of all existing records.
+  if (missing.length) sheet.getRange(1, existing.length + 1, 1, missing.length).setValues([missing]);
+  return existing.concat(missing);
+}
 
 function setupStudy() {
   const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
   if (!spreadsheet) throw new Error('Open Apps Script from your Google Sheet first.');
   PropertiesService.getScriptProperties().setProperty('STUDY_SPREADSHEET_ID', spreadsheet.getId());
   const sheet = spreadsheet.getSheetByName(TAB_NAME) || spreadsheet.insertSheet(TAB_NAME);
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow(['Received at (UTC)', 'Participant ID', 'Submission ID', 'Email status'].concat(FIELDS, ['Full response JSON']));
-    sheet.setFrozenRows(1);
-    sheet.getRange(1, 1, 1, sheet.getLastColumn()).setFontWeight('bold').setBackground('#fff0e2');
-  }
+  ensureHeaders_(sheet);
+  sheet.setFrozenRows(1);
+  sheet.getRange(1, 1, 1, sheet.getLastColumn()).setFontWeight('bold').setBackground('#fff0e2');
   // Makes Google request mail authorization during setup, not during a participant submission.
   console.log('Ready. Remaining daily email quota: ' + MailApp.getRemainingDailyQuota());
 }
@@ -61,6 +81,7 @@ function doPost(e) {
     if (!spreadsheetId) throw new Error('Run setupStudy first.');
     const sheet = SpreadsheetApp.openById(spreadsheetId).getSheetByName(TAB_NAME);
     if (!sheet) throw new Error('Missing response tab.');
+    const headers = ensureHeaders_(sheet);
     let row = 0;
     if (sheet.getLastRow() > 1) {
       const match = sheet.getRange(2, 3, sheet.getLastRow() - 1, 1)
@@ -68,9 +89,15 @@ function doPost(e) {
       if (match) row = match.getRow();
     }
     if (!row) {
-      const values = [new Date().toISOString(), payload.participantId, payload.submissionId, 'Pending']
-        .concat(FIELDS.map(function(key) { return safeCell_(payload.answers[key]); }), [safeCell_(JSON.stringify(payload))]);
-      sheet.appendRow(values);
+      const record = {
+        'Received at (UTC)': new Date().toISOString(),
+        'Participant ID': payload.participantId,
+        'Submission ID': payload.submissionId,
+        'Email status': 'Pending',
+        'Full response JSON': JSON.stringify(payload)
+      };
+      FIELDS.forEach(function(key) { record[key] = payload.answers[key]; });
+      sheet.appendRow(headers.map(function(header) { return safeCell_(record[header]); }));
       row = sheet.getLastRow();
       SpreadsheetApp.flush(); // Save first, even if sending email fails or a quota is exhausted.
     }

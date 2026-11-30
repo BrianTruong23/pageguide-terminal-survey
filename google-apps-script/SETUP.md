@@ -51,6 +51,14 @@ For local testing, copy `.env.example` to `.env.local`, set `VITE_GOOGLE_SCRIPT_
 
 One browser profile retains the same participant ID, even after refresh. For a shared interview device, export any needed answers and clear this site’s local storage **between participants** (or use separate private sessions). Retrying the same submission does not add duplicate rows. Editing and finishing the study again creates a new submission row with the same participant ID.
 
+## Timing and understanding-check columns
+
+The website records elapsed wall-clock seconds for the whole study, sections A/B/C, and each scenario (including its feedback screen). Time starts when the study opens, survives refreshes, includes idle/background time, and freezes at the first completion. Revisiting a section before completion adds to that section’s time. Existing in-progress sessions start timing when they first load the timer-enabled version; earlier time cannot be recovered.
+
+Understanding checks save the selected answer text in the existing `observation…` columns, plus choice IDs, per-question correctness (1/0), and total correct/answered counts. Participants can continue after a wrong or “I’m not sure” answer; correct answers are not revealed during the study. Scores are for this small research study, not a secure examination.
+
+**For dedicated new columns:** replace the deployed Apps Script code with the latest `Code.gs`, save, then **Deploy → Manage deployments → Edit → Version: New version → Deploy**. Keep the same deployment URL. The script appends missing columns automatically on the next submission without changing old rows. Older rows have blank timing/score columns. Even an older deployed script retains the new fields inside Full response JSON and in email, but it will not create their dedicated columns until updated.
+
 ## Troubleshooting and operational limits
 
 - If saving succeeds but email fails, the responses remain in Sheets. Check the row’s email status. Google imposes daily mail and Apps Script execution quotas; quotas vary by account.
@@ -58,7 +66,7 @@ One browser profile retains the same participant ID, even after refresh. For a s
 - The frontend uses a `text/plain` POST to avoid a browser preflight request. Google ContentService redirects to a JSON response; test this from the actual deployed origin.
 - If the URL asks participants to sign in, redeploy with **Who has access: Anyone**, and use `/exec`, not `/dev`.
 - After changing the script, use **Deploy → Manage deployments → Edit → Version: New version → Deploy**. Saving code alone does not update the deployed version.
-- Do not rename/delete the response headings or change their order without updating the script. It finds duplicates using column C (Submission ID).
+- Do not rename/delete the response headings. New answer columns are matched by heading and appended automatically; keep the first four metadata columns in place, since duplicate lookup uses column C and email status uses column D.
 - Do not publish the spreadsheet itself. Only the submission endpoint is public.
 - This public endpoint is suitable for a small, controlled research study, not an abuse-resistant public ingestion service. Anyone who knows its URL could send fabricated responses or consume your mail quota. Validation, fixed recipient, formula protection, and duplicate detection are included; for larger/public campaigns use CAPTCHA and a rate-limited backend.
 - The integration is not considered live until you deploy your own script, configure its URL, and verify a real submission. Local tests only use mocks and do not send email or contact Google.

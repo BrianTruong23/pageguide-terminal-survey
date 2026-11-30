@@ -6,8 +6,10 @@ import { readFileSync } from 'node:fs';
 const source = readFileSync(new URL('../google-apps-script/Code.gs', import.meta.url), 'utf8');
 const payload = { participantId: 'a5a50dba-c589-4fb8-a023-29235dc9c9d0', submissionId: 'dba20dba-c589-4fb8-a023-29235dc9c9d0', submittedAt: '2026-01-01T00:00:00.000Z', answers: { agents: ['Codex'], trust: 6, fit: '=IMPORTXML("bad")' } };
 function harness({mailFails=false}={}) {
-  const rows=[['Headers']];const emails=[];let released=false;
-  const sheet={getLastRow:()=>rows.length,appendRow:r=>rows.push(r),getRange:(row,col)=>({
+  const rows=[];const emails=[];let released=false;
+  const sheet={getLastRow:()=>rows.length,getLastColumn:()=>rows[0]?.length||0,appendRow:r=>rows.push(r),getRange:(row,col,count=1,width=1)=>({
+    getValues:()=>rows.slice(row-1,row-1+count).map(r=>r.slice(col-1,col-1+width)),
+    setValues:values=>{values.forEach((r,i)=>r.forEach((v,j)=>{rows[row-1+i][col-1+j]=v}))},
     getValue:()=>rows[row-1][col-1],setValue:v=>{rows[row-1][col-1]=v},
     createTextFinder:id=>({matchEntireCell:()=>({findNext:()=>{
       const idx=rows.findIndex(r=>r[2]===id);return idx<0?null:{getRow:()=>idx+1};
@@ -20,6 +22,7 @@ function harness({mailFails=false}={}) {
     MailApp:{sendEmail:email=>{if(mailFails)throw Error('quota');emails.push(email)}},
     Utilities:{newBlob:(content,type,name)=>({content,type,name})}
   });vm.runInContext(source,context);
+  rows.push(Array.from(context.responseHeaders_()));
   return {rows,emails,context,released:()=>released,submit:(body=payload)=>JSON.parse(context.doPost({postData:{contents:JSON.stringify(body)}}))};
 }
 test('Google script saves responses, protects formulas, sends fixed-subject email and deduplicates',()=>{
@@ -33,6 +36,23 @@ test('Google script saves responses, protects formulas, sends fixed-subject emai
 test('Google script preserves saved answers if mail quota is exhausted',()=>{
   const h=harness({mailFails:true});assert.deepEqual(h.submit(),{success:true,saved:true,emailSent:false});
   assert.equal(h.rows.length,2);assert.match(h.rows[1][3],/Not sent/);
+});
+test('Google script adds timing and understanding columns without moving old data',()=>{
+  const h=harness();
+  const newColumns=h.rows[0].filter(key=>/^(timing_|understanding_)/.test(key));
+  h.rows[0]=h.rows[0].filter(key=>!newColumns.includes(key));
+  const oldHeader=[...h.rows[0]];
+  const oldJsonColumn=oldHeader.indexOf('Full response JSON');
+  const oldRow=oldHeader.map(key=>key==='Submission ID'?'older-submission':key==='Full response JSON'?'old JSON':'old value');
+  h.rows.push([...oldRow]);
+  const enriched={...payload,answers:{...payload.answers,timing_total_seconds:125,timing_A_seconds:25,timing_B_seconds:90,timing_C_seconds:10,understanding_total_correct:4,understanding_0_0_choice:'greeting'}};
+  assert.equal(h.submit(enriched).success,true);
+  assert.deepEqual(h.rows[1],oldRow);
+  assert.equal(h.rows[0].indexOf('Full response JSON'),oldJsonColumn);
+  assert.equal(h.rows[2][h.rows[0].indexOf('timing_total_seconds')],125);
+  assert.equal(h.rows[2][h.rows[0].indexOf('understanding_total_correct')],4);
+  assert.equal(h.rows[2][h.rows[0].indexOf('understanding_0_0_choice')],'greeting');
+  assert.equal(JSON.parse(h.rows[2][oldJsonColumn]).answers.timing_total_seconds,125);
 });
 test('Google script rejects malformed submissions',()=>{
   const h=harness();assert.equal(h.submit({...payload,participantId:'invalid'}).success,false);

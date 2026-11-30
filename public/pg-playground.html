@@ -1,0 +1,954 @@
+<!doctype html><html data-theme="dark" lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>PageGuide playground</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;450;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap"><style>
+:root{
+  /* Color — cool crisp paper, navy ink, PageGuide orange, green leaf, yellow PDF highlight */
+  --bg:#EDF1F5;
+  --bg2:#E2E8EF;
+  --surface:#FBFCFE;
+  --ink:#141A22;         /* navy charcoal from the logo */
+  --ink-soft:#3A4452;
+  --muted:#6B7686;
+  --line:rgba(20,26,34,.13);
+  --line-soft:rgba(20,26,34,.07);
+  --accent:#F7821E;      /* PageGuide orange */
+  --accent-2:#FF9A3D;
+  --accent-ink:#D96A0A;  /* readable orange on light */
+  --glow:rgba(247,130,30,.18);
+  --navy:#141A22;        /* constant: logo navy (text on orange marks) */
+  --leaf:#43A838;        /* the logo leaf */
+  --mark:#FFDA4A;        /* PDF highlighter yellow */
+  --mark-ink:#4a3a00;
+  --good:#2FA157;
+  /* Terminal (its own dark world, constant in both themes) */
+  --term-bg:#0E131A;
+  --term-bg2:#161D27;
+  --term-fg:#E7ECF2;
+  --term-dim:#8491A1;
+  --term-green:#6FD38A;
+  --term-blue:#6FB4F2;
+  --term-line:rgba(231,236,242,.1);
+  --radius:16px;
+  --maxw:1120px;
+  --font-display:"Space Grotesk",-apple-system,system-ui,sans-serif;
+  --font-serif:Georgia,"Times New Roman",serif;
+  --font-body:"Inter",-apple-system,system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E131A;--bg2:#141B24;--surface:#18212C;--ink:#EAEEF3;--ink-soft:#BAC4D1;
+  --muted:#7E8A99;--line:rgba(234,238,243,.13);--line-soft:rgba(234,238,243,.06);
+  --accent:#FF8A2B;--accent-2:#FFA94D;--accent-ink:#FF9A3D;--glow:rgba(255,138,43,.22);
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0E131A;--bg2:#141B24;--surface:#18212C;--ink:#EAEEF3;--ink-soft:#BAC4D1;
+  --muted:#7E8A99;--line:rgba(234,238,243,.13);--line-soft:rgba(234,238,243,.06);
+  --accent:#FF8A2B;--accent-2:#FFA94D;--accent-ink:#FF9A3D;--glow:rgba(255,138,43,.22);
+  color-scheme:dark;
+}
+
+/* ===== embed overrides ===== */
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{background:var(--term-bg);color:var(--ink);font-family:var(--font-body);overflow:hidden}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--mark);color:var(--mark-ink)}
+.reveal{opacity:1!important;transform:none!important}
+#playground{padding:0}
+#playground .sec-head,#playground .pg-after{display:none!important}
+.pg-shell{max-width:none;margin:0;border:0;border-radius:0;height:100vh;height:100dvh;box-shadow:none}
+.pg-tasktabs,#pgFull{display:none!important}
+.pg-termwrap{flex:1;min-height:0}
+.pg-term{height:auto;flex:1}
+@keyframes rise{to{opacity:1;transform:none}}
+
+.smap{position:relative;margin:12px;background:#0a0e15;border:1px solid var(--term-line);border-radius:8px;padding:13px 14px;font-family:var(--font-mono);overflow-x:auto}
+.smap-conns{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:visible}
+.smap-top,.smap-meta,.chiprow,.stage-l,.rels,.smap-foot{position:relative;z-index:1}
+.smap .boxes{position:relative;z-index:1}
+.smap-top{display:flex;justify-content:space-between;gap:12px;font-size:10.5px;color:var(--term-fg);letter-spacing:.03em}
+.smap-top .r{color:var(--term-dim)}
+.smap-meta{font-size:10px;color:var(--term-dim);margin:5px 0 11px}
+.chiprow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:9.5px;margin-bottom:14px}
+.chiprow .lbl{color:var(--term-dim)}
+.schip{padding:3px 8px;border-radius:5px;background:rgba(255,255,255,.05);color:var(--term-fg);border:1px solid var(--term-line);white-space:nowrap}
+.chiprow .ar{color:var(--term-dim)}
+.stage-l{font-size:9px;color:var(--term-dim);letter-spacing:.09em;margin:0 0 7px;text-transform:uppercase}
+.boxes{display:grid;grid-template-columns:repeat(3,minmax(104px,1fr));gap:9px;margin-bottom:4px}
+.sbox{background:#101726;border:1px solid #27324a;border-radius:7px;padding:8px 10px;cursor:pointer;transition:.16s;min-width:0}
+.sbox:hover{border-color:var(--accent)}
+.sbox.on{border-color:var(--accent);background:rgba(247,130,30,.09)}
+.sbox .nm{display:flex;align-items:center;gap:6px;font-size:11px;color:#fff;font-weight:700}
+.sbox .nm .ic{color:var(--term-dim);font-weight:400}
+.sbox .nm .tag{margin-left:auto;font-size:9.5px;font-weight:700;padding:0 5px;border-radius:4px;background:rgba(255,255,255,.08)}
+.sbox .pth{font-size:9px;color:var(--term-dim);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rels{font-size:9.5px;color:var(--term-dim);margin:9px 2px 13px;line-height:2}
+.rels .r2{margin-right:14px;white-space:nowrap}
+.rels .a{color:var(--accent);font-weight:700}
+.rels .g{color:var(--term-green);font-weight:700}
+.smap-foot{font-size:9px;color:var(--term-dim);border-top:1px solid var(--term-line);padding-top:9px;margin-top:6px;line-height:1.7}
+.smap-note{font-family:var(--font-mono);font-size:11px;color:var(--term-dim);margin:10px 12px 2px;min-height:20px;line-height:1.5}
+.smap-note b{color:#fff}.smap-note .lk{color:var(--accent)}
+/* ── SIMULATED PLAYGROUND ── */
+#playground{position:relative;z-index:1;padding-top:10px}
+#playground .sec-head{margin-bottom:18px}
+#playground:fullscreen{background:var(--term-bg);padding:14px;display:flex;flex-direction:column;overflow:auto}
+#playground:fullscreen .sec-head,#playground:fullscreen .pg-after{display:none}
+#playground:fullscreen .pg-shell{max-width:none;flex:1;min-height:0}
+#playground:fullscreen .pg-termwrap{flex:1;min-height:0}
+#playground:fullscreen .pg-term{height:auto;flex:1}
+
+.pg-shell{max-width:min(1480px,calc(100vw - 28px));margin:0 auto;border:1px solid var(--term-line);border-radius:14px;overflow:hidden;
+  background:var(--term-bg);box-shadow:0 34px 90px -46px rgba(0,0,0,.72);display:flex;flex-direction:column}
+.pg-topbar{display:flex;align-items:center;gap:11px;padding:9px 14px;background:var(--term-bg2);border-bottom:1px solid var(--term-line);flex-wrap:wrap}
+.pg-topbar .lights{display:inline-flex;gap:6px;flex:none}
+.pg-topbar .lights i{width:11px;height:11px;border-radius:50%;display:block}
+.pg-topbar .lights i:nth-child(1){background:#ff5f57}.pg-topbar .lights i:nth-child(2){background:#febc2e}.pg-topbar .lights i:nth-child(3){background:#28c840}
+.pg-topbar .pg-ttl{font-family:var(--font-mono);font-size:12.5px;color:var(--term-dim)}
+@media(max-width:620px){.pg-topbar .pg-ttl{display:none}}
+.pg-tasktabs{display:flex;gap:4px;margin-left:4px;flex-wrap:wrap}
+.pg-ttab{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--term-dim);
+  font-family:var(--font-body);font-weight:600;font-size:12.5px;cursor:pointer;transition:.15s}
+.pg-ttab:hover{color:var(--term-fg)}
+.pg-ttab[aria-selected="true"]{background:rgba(255,255,255,.06);border-color:var(--term-line);color:var(--term-fg)}
+.pg-ttab .ck{width:15px;height:15px;border-radius:50%;background:var(--good);color:#fff;display:none;place-items:center;flex:none}
+.pg-ttab.done .ck{display:grid}
+.pg-topright{margin-left:auto;display:flex;gap:6px}
+.pg-tbtn{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:8px;border:1px solid var(--term-line);background:transparent;
+  color:var(--term-dim);font-family:var(--font-body);font-weight:600;font-size:12px;cursor:pointer;transition:.15s}
+.pg-tbtn:hover{border-color:var(--accent);color:var(--accent-2)}
+
+.pg-hints{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:9px 14px;border-bottom:1px solid var(--term-line);background:color-mix(in srgb,var(--accent) 7%,var(--term-bg2))}
+.pg-hints .hstep{font-family:var(--font-body);font-size:12px;color:var(--term-dim)}
+.pg-hints .hstep b{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--accent);color:#fff;font-size:10px;font-weight:700;margin-right:5px}
+.pg-hints .hstep code{font-family:var(--font-mono);background:rgba(255,255,255,.07);color:var(--term-fg);padding:1px 5px;border-radius:5px;font-size:.92em}
+.pg-hints .hcite{color:#e39ff6;text-decoration:underline;text-underline-offset:2px}
+.pg-hints .hsep{color:var(--term-line)}
+@media(max-width:760px){.pg-hints .hsep{display:none}.pg-hints{gap:6px 10px}}
+.pg-termwrap{display:flex;flex-direction:column;min-height:0}
+.pg-term{height:clamp(360px,54vh,580px);overflow:auto;padding:14px 16px 4px;font-family:var(--font-mono);font-size:13px;line-height:1.55;color:var(--term-fg);cursor:text}
+.pg-term:focus{outline:none}
+.pg-termout .ln{white-space:pre-wrap;word-break:break-word;min-height:1px}
+.pg-termout .dim{color:var(--term-dim)}.pg-termout .grn{color:var(--term-green)}.pg-termout .blu{color:var(--term-blue)}
+.pg-termout .acc{color:var(--accent-2)}.pg-termout .yel{color:#f0c674}.pg-termout .err{color:#ff7b72}
+.pg-cmd .ps{color:var(--term-green);font-weight:700}.pg-cmd .uc{color:var(--term-fg)}
+.pg-amd{margin:8px 0 6px;font-family:var(--font-mono);font-size:13px;line-height:1.62;color:var(--term-fg);max-width:860px;white-space:normal}
+.pg-amd .t{font-style:italic;color:var(--term-dim);margin-bottom:12px}
+.pg-amd .hd{color:var(--term-green);font-weight:700;margin:12px 0 8px}
+.pg-amd p{margin:9px 0}
+.pg-amd b{color:#fff;font-weight:700}
+.pg-cite{color:#e39ff6;text-decoration:underline;text-underline-offset:2px;cursor:pointer;transition:.12s}
+.pg-cite:hover{color:#f4ccff;background:rgba(227,159,246,.14)}
+.pg-amd .fn,.pg-amd .kw,.pg-amd .cmd{color:#e39ff6}
+.pg-amd .fence{margin:9px 0;padding:8px 13px;border-left:2px solid var(--term-line);background:rgba(255,255,255,.03)}
+.pg-amd .fence .fl{color:var(--term-dim)}
+.pg-amd .fence .fc{white-space:pre;color:var(--term-fg)}
+.pg-amd .fence .fc .kw{color:var(--term-blue)}
+.pg-amd ul{margin:9px 0;padding-left:4px;list-style:none}
+.pg-amd li{margin:3px 0}
+.pg-amd li::before{content:"- ";color:var(--term-dim)}
+.pg-amd .foot{color:var(--term-dim);margin-top:13px}
+.pg-amd .foot b{color:var(--term-fg)}
+.cc-line{font-family:var(--font-mono);font-size:13px;line-height:1.55;color:var(--term-fg);margin-top:3px;white-space:pre-wrap;word-break:break-word}
+.cc-line .dot{color:var(--term-dim);margin-right:7px}
+.cc-line .dot.done{color:var(--term-green)}
+.cc-line .dot.run{color:#fff}
+.cc-line.intro{color:var(--term-fg);margin-top:7px}
+.cc-line .tn{color:#fff;font-weight:700}
+.cc-line .arg{color:var(--term-blue)}
+.cc-sub{font-family:var(--font-mono);font-size:12.5px;color:var(--term-dim);margin:1px 0 2px 20px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.pg-agentcard{border-left:2px solid var(--accent);padding:3px 0 3px 12px;margin:7px 0;color:var(--term-fg)}
+.pg-agentcard code{font-family:var(--font-mono);background:rgba(255,255,255,.08);padding:1px 5px;border-radius:5px;font-size:.92em;color:#ffd9a8}
+.pg-agentcard b{color:#fff}
+.pg-evlink{display:inline-flex;align-items:center;gap:7px;margin:4px 0;padding:6px 12px;border-radius:8px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:var(--term-fg);font-family:var(--font-body);font-weight:600;font-size:12.5px;transition:.15s}
+.pg-evlink:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.pg-evlink svg{color:var(--accent-2);flex:none}
+.pg-evlink .lk{font-family:var(--font-mono);color:var(--term-blue);font-weight:500;font-size:12px}
+.pg-inputline{display:flex;align-items:baseline;gap:8px;padding:2px 16px 14px}
+.pg-ps1{font-family:var(--font-mono);font-size:13px;color:var(--term-green);font-weight:700;white-space:nowrap}
+.pg-ps1 .dir{color:var(--term-blue)}
+.pg-input{flex:1;min-width:0;background:transparent;border:0;outline:none;color:var(--term-fg);font-family:var(--font-mono);font-size:13px;caret-color:var(--accent-2)}
+.pg-suggests{display:flex;gap:7px;flex-wrap:wrap;align-items:center;padding:9px 16px;border-top:1px solid var(--term-line);background:var(--term-bg2)}
+.pg-suggests .sg-lbl{font-family:var(--font-mono);font-size:10.5px;color:var(--term-dim);text-transform:uppercase;letter-spacing:.06em}
+.pg-sg{padding:5px 10px;border-radius:7px;border:1px solid var(--term-line);background:transparent;color:var(--term-fg);
+  font-family:var(--font-mono);font-size:12px;cursor:pointer;transition:.14s}
+.pg-sg:hover{border-color:var(--accent);color:var(--accent-2)}
+.pg-sg b{color:var(--accent-2);font-weight:700}
+
+/* evidence workspace */
+.pg-ws{position:fixed;inset:0;z-index:120;background:var(--term-bg);display:flex;flex-direction:column;font-family:var(--font-mono);color:var(--term-fg);border:1px solid var(--term-line);animation:pgwsin .16s ease}
+.pg-ws-brand{border-radius:3px}
+@keyframes pgwsin{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.pg-ws{animation:none}}
+.pg-ws-head{position:relative;border-bottom:1px solid var(--term-line);padding:10px 14px 9px}
+.pg-ws-brand{display:inline-block;font-size:12px;color:var(--term-fg);border:1px solid var(--term-line);padding:2px 10px;border-radius:6px}
+.pg-ws-h1{font-size:12.5px;color:var(--term-dim);margin-top:8px}.pg-ws-h1 b{color:var(--term-fg)}
+.pg-ws-h2{font-size:11.5px;color:var(--term-dim);margin-top:2px}.pg-ws-h2 b{color:var(--term-fg)}
+.pg-ws-close{position:absolute;top:10px;right:14px}
+.pg-ws-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--term-line)}
+.pg-wbtn{font-family:var(--font-mono);font-size:12px;color:var(--term-fg);background:transparent;border:1px solid var(--term-line);border-radius:5px;padding:3px 9px;cursor:pointer;transition:.14s}
+.pg-wbtn{border-radius:2px;padding:2px 7px}
+.pg-wbtn:hover{background:var(--term-fg);color:var(--term-bg);border-color:var(--term-fg)}
+.pg-wbtn.on{background:rgba(255,255,255,.12);border-color:var(--term-fg);color:var(--term-fg)}
+.pg-ws-rev{font-size:12px;color:var(--term-dim);margin-left:4px}
+.pg-ws-tip{font-size:11.5px;color:var(--term-dim);padding:5px 14px;border-bottom:1px solid var(--term-line)}
+.pg-ws-tip b{color:var(--term-fg)}
+.pg-ws-body{flex:1;display:flex;min-height:0;overflow:hidden;position:relative}
+.pg-ws-rail{flex:none;width:46px;border-right:1px solid var(--term-line);padding:12px 0;display:flex;flex-direction:column;gap:9px;align-items:center;overflow:auto;background:var(--term-bg2)}
+.pg-rdot{font-family:var(--font-mono);font-size:10px;color:var(--term-dim);background:transparent;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.1}
+.pg-rdot .d{font-size:12px;color:var(--ac);opacity:.55}
+.pg-rdot.on{color:var(--term-fg)}.pg-rdot.on .d{opacity:1}
+.pg-rdot:hover{color:var(--term-fg)}
+.pg-ws-conn{position:absolute;inset:0;pointer-events:none;z-index:3}
+.pg-ws-conn path{fill:none;shape-rendering:crispEdges}
+.pg-ws-conn rect{shape-rendering:crispEdges}
+.pg-ws-filecol{flex:none;width:150px;border-right:1px solid var(--term-line);padding:10px 8px;overflow:auto}
+.pg-ws-filecol .h{font-size:10.5px;color:var(--term-dim);text-transform:uppercase;letter-spacing:.06em;padding:0 6px 6px}
+.pg-wfile{display:block;width:100%;text-align:left;padding:6px 8px;border-radius:6px;border:0;background:transparent;color:var(--term-dim);font-family:var(--font-mono);font-size:12px;cursor:pointer;white-space:pre}
+.pg-wfile:hover{background:rgba(255,255,255,.05);color:var(--term-fg)}
+.pg-wfile[aria-current="true"]{background:rgba(255,255,255,.08);color:var(--term-fg)}
+.pg-ws-code{flex:1;overflow:auto;padding:10px 0 48px;position:relative}
+#pgWsCode{max-width:860px}
+.pg-ws-codehdr{font-size:12px;color:var(--term-dim);padding:2px 16px 8px;position:sticky;top:0;background:var(--term-bg);z-index:1;white-space:pre}
+.pg-aprompt{color:var(--accent-2);font-weight:700}
+.pg-agentbox{border:1px solid var(--term-line);border-radius:8px;padding:9px 12px;margin:7px 0;background:rgba(255,255,255,.025)}
+.pg-agentbox .nm{font-weight:700;font-size:13px;margin-bottom:3px}
+.pg-agentbox .dim{font-size:12px}
+.pg-cl{display:flex;align-items:flex-start;white-space:pre;padding:0 16px 0 0;font-size:12.5px;line-height:1.56}
+.pg-cl .g{flex:none;width:36px;padding-right:4px;display:flex;justify-content:flex-end;align-items:center;gap:2px;min-height:1.56em}
+.pg-cl .g .gn{font-size:9px;font-weight:700;min-width:12px;height:13px;padding:0 1px;border-radius:3px;display:inline-grid;place-items:center;color:#0E131A}
+.pg-cl .n{flex:none;width:28px;text-align:right;padding-right:8px;color:var(--term-dim);opacity:.55;user-select:none}
+.pg-cl .pipe{flex:none;color:rgba(231,236,242,.18);padding:0 12px 0 0;user-select:none}
+.pg-cl .c{white-space:pre;tab-size:4}.pg-cl .c .cm{color:var(--term-dim)}
+.pg-cl.block{background:rgba(255,255,255,.035)}
+.pg-cl.focus{background:color-mix(in srgb,var(--term-green) 15%,transparent);box-shadow:inset 2px 0 0 var(--term-green)}
+.pg-cl.sel{background:color-mix(in srgb,var(--accent) 20%,transparent);box-shadow:inset 3px 0 0 var(--accent)}
+.pg-cl.add{background:color-mix(in srgb,var(--term-green) 20%,transparent);box-shadow:inset 3px 0 0 var(--term-green)}
+.pg-cl.add .sgn{color:var(--term-green)}
+.pg-cl.del{background:color-mix(in srgb,#ff5f57 15%,transparent);box-shadow:inset 3px 0 0 #ff5f57;opacity:.68}
+.pg-cl.del .c{text-decoration:line-through;text-decoration-color:rgba(255,120,110,.55)}.pg-cl.del .sgn{color:#ff8b84}
+.pg-ws-anncol{flex:none;width:302px;border-left:1px solid var(--term-line);padding:10px 12px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.pg-ws-anncol .h{font-size:11px;color:var(--term-dim);text-transform:uppercase;letter-spacing:.08em;text-align:right}
+.pg-ann{border:1px solid var(--term-line);border-radius:3px;overflow:hidden;background:rgba(255,255,255,.02);cursor:pointer;transition:.12s}
+.pg-ann:hover{border-color:var(--ac)}
+.pg-ann.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.pg-ann .at{display:flex;align-items:center;gap:8px;padding:9px 11px;font-family:var(--font-mono);font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--ac)}
+.pg-ann .at .num{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:10px;color:#0E131A;background:var(--ac);flex:none}
+.pg-ann .ax{padding:0 11px 11px;font-family:var(--font-mono);font-size:11.5px;line-height:1.55;color:var(--term-fg)}
+.pg-ann .ax code{font-family:var(--font-mono);background:rgba(255,255,255,.08);padding:1px 4px;border-radius:4px;font-size:.92em}
+.pg-ann .copy{display:block;width:100%;text-align:center;border:0;border-top:1px solid rgba(0,0,0,.25);padding:6px;font-family:var(--font-mono);font-size:11px;letter-spacing:.04em;cursor:pointer;color:#0E131A;background:var(--ac);font-weight:700;opacity:.92}
+.pg-ann .copy:hover{opacity:1}
+.pg-ws-foot{border-top:1px solid var(--term-line);padding:6px 14px;font-size:11px;color:var(--term-dim)}.pg-ws-foot b{color:var(--term-fg)}
+.pg-ws-pane{position:absolute;inset:0;background:var(--term-bg);z-index:6;overflow:auto;padding:26px}
+@media(max-width:820px){.pg-ws-body{flex-direction:column}.pg-ws-anncol{width:auto;border-left:0;border-top:1px solid var(--term-line);flex-direction:row;overflow-x:auto}.pg-ann{min-width:230px}.pg-ws-conn{display:none}.pg-ws-filecol{width:auto;border-right:0;border-bottom:1px solid var(--term-line);display:flex!important;gap:4px}}
+
+/* live preview inside ws (and diagram) */
+.pg-live{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.pg-browser{border:1px solid rgba(20,26,34,.2);border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 14px 34px -16px rgba(0,0,0,.5);width:420px;max-width:100%;color:#203145}
+.pg-addr{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#eef1f5;border-bottom:1px solid rgba(20,26,34,.1);font-family:var(--font-mono);font-size:11.5px;color:#5a6676}
+.pg-addr .dotrow{display:inline-flex;gap:5px}.pg-addr .dotrow i{width:9px;height:9px;border-radius:50%;background:#cfd6de;display:block}
+.pg-addr .u{background:#fff;border:1px solid rgba(20,26,34,.12);border-radius:6px;padding:3px 9px;flex:1;color:#3a4452;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pg-page{padding:20px 18px 24px;font:16px/1.6 system-ui,sans-serif}
+.pg-page h1{font-size:20px;margin:0 0 4px;color:#1b2a3d}
+.pg-page .lede{color:#5a6676;font-size:13px;margin:0 0 15px}.pg-page .lede b{color:#1b2a3d}
+.pg-page .links{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.pg-plink{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:9px;border:1px solid #154cb2;background:#fff;color:#154cb2;font-weight:600;font-size:13.5px;cursor:pointer;font-family:var(--font-body);transition:.15s}
+.pg-plink:hover,.pg-plink[aria-pressed="true"]{background:#154cb2;color:#fff}
+.pg-render{border:1px dashed rgba(20,26,34,.22);border-radius:9px;padding:15px;background:#fbfcfe;text-align:center}
+.pg-render .rlbl{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:#8a96a6;margin-bottom:7px}
+.pg-render .rout{font:600 20px/1.4 var(--font-mono);color:#1b2a3d;word-break:break-word}.pg-render .rout .fri{color:#1a7a3a}
+.pg-diagram{flex:1;min-width:280px}
+.pg-snaphdr{font-family:var(--font-mono);font-size:12px;color:var(--term-dim);margin-bottom:14px}
+.pg-snaphdr .u{color:var(--term-blue)}
+.pg-snaps{flex:1;min-width:300px}
+.pg-snaps .sh{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;color:var(--term-dim);margin-bottom:10px;text-transform:uppercase}
+.snaprow{display:flex;gap:14px;flex-wrap:wrap}
+.pg-snap{margin:0;flex:1;min-width:180px}
+.pg-snap .cap{font-family:var(--font-mono);font-size:11px;color:var(--term-fg);margin-bottom:6px}
+.pg-snap .shot{border:1px solid rgba(20,26,34,.25);border-radius:9px;overflow:hidden;background:#fff;box-shadow:0 10px 26px -14px rgba(0,0,0,.5)}
+.pg-snap .bar{display:flex;align-items:center;gap:7px;padding:6px 10px;background:#eef1f5;border-bottom:1px solid rgba(20,26,34,.1);font-family:var(--font-mono);font-size:10px;color:#5a6676}
+.pg-snap .bar .dotrow{display:inline-flex;gap:4px}.pg-snap .bar .dotrow i{width:7px;height:7px;border-radius:50%;background:#cfd6de;display:block}
+.pg-snap .bar .u{flex:1;color:#3a4452}.pg-snap .bar .sv{color:#8a96a6}
+.pg-snap .body{padding:22px 14px;font:600 18px/1.4 var(--font-mono);color:#1b2a3d;background:#fbfcfe;text-align:center}
+.pg-snap .body .fri{color:#1a7a3a}
+.pg-snap.before .body{color:#9aa6b4}
+.pg-snap figcaption{font-family:var(--font-mono);font-size:9.5px;color:var(--term-dim);margin-top:6px}
+
+/* understanding + survey */
+.pg-after{margin-top:24px}
+.pg-locked{border:1px dashed var(--line);border-radius:12px;padding:20px;text-align:center;color:var(--muted);font-size:14px}
+.pg-locked .k{font-family:var(--font-mono);background:var(--term-bg);color:var(--term-green);padding:2px 7px;border-radius:5px}
+.pg-panel{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:20px 22px;margin-top:16px}
+.pg-panel .clbl{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink);margin-bottom:8px;display:flex;align-items:center;gap:7px}
+.pg-panel .cq{font-family:var(--font-display);font-weight:600;font-size:17px;letter-spacing:-.01em;color:var(--ink);margin:0 0 14px;line-height:1.35}
+.pg-opts{display:flex;flex-direction:column;gap:8px}
+.pg-opt{display:flex;align-items:flex-start;gap:10px;text-align:left;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-family:inherit;font-size:14px;line-height:1.45;transition:.15s}
+.pg-opt:hover{border-color:var(--accent)}
+.pg-opt .mk{flex:none;width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px;color:transparent;margin-top:1px}
+.pg-opt code{font-family:var(--font-mono);background:var(--bg2);padding:1px 5px;border-radius:5px;font-size:.9em}
+.pg-opt.correct{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--surface))}
+.pg-opt.correct .mk{border-color:var(--good);background:var(--good);color:#fff}
+.pg-opt.wrong{border-color:#e0534b;background:color-mix(in srgb,#e0534b 10%,var(--surface))}
+.pg-opt.wrong .mk{border-color:#e0534b;color:#e0534b}
+.pg-feedback{margin-top:14px;max-height:0;overflow:hidden;transition:max-height .3s}
+.pg-feedback.show{max-height:340px}
+.pg-feedback .fb{padding:13px 15px;border-radius:10px;font-size:13.5px;line-height:1.55;display:flex;gap:11px}
+.pg-feedback .fb .fi{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.pg-feedback.ok .fb{background:color-mix(in srgb,var(--good) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--good) 40%,transparent)}
+.pg-feedback.ok .fb .fi{background:var(--good)}
+.pg-feedback.bad .fb{background:color-mix(in srgb,#e0534b 10%,var(--surface));border:1px solid color-mix(in srgb,#e0534b 36%,transparent)}
+.pg-feedback.bad .fb .fi{background:#e0534b}
+.pg-feedback .fb b{color:var(--ink)}.pg-feedback .fb code{font-family:var(--font-mono);background:var(--bg2);padding:1px 5px;border-radius:5px;font-size:.9em}
+.pg-slegend{font-size:13px;color:var(--muted);margin:2px 0 14px}.pg-slegend b{color:var(--ink)}
+.pg-survey{display:flex;flex-direction:column;gap:12px}
+.pg-shead{font-family:var(--font-display);font-weight:600;font-size:14px;color:var(--ink);margin-top:6px}
+.pg-srow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line-soft)}
+.pg-srow.open{flex-direction:column;align-items:stretch;gap:8px}
+.pg-slabel{flex:1;min-width:220px;font-size:14px;color:var(--ink-soft)}
+.pg-scale{display:flex;gap:6px;flex-wrap:wrap}
+.pg-sbtn{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink-soft);font-family:var(--font-mono);font-weight:600;font-size:13px;cursor:pointer;transition:.14s}
+.pg-sbtn:hover{border-color:var(--accent)}
+.pg-sbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.pg-sbtn.skip{width:auto;padding:0 12px;font-family:var(--font-body);font-size:12.5px}
+.pg-sbtn.skip.on{background:var(--muted);border-color:var(--muted)}
+.pg-open{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-family:inherit;font-size:14px;padding:11px 13px;resize:vertical;line-height:1.5}
+.pg-open:focus{outline:none;border-color:var(--accent)}
+.pg-snote{margin-top:12px;font-size:12px;color:var(--muted)}
+@media(max-width:760px){.pg-tasktabs{order:3;width:100%}.pg-topright{order:2}}
+</style></head><body>
+<!-- ── SIMULATED PLAYGROUND ── -->
+  <section class="band" id="playground">
+    <div class="wrap sec-head reveal">
+      <span class="eyebrow">Simulated playground</span>
+      <h2>Don't take the agent's word — <span class="ital">check it in the terminal.</span></h2>
+      <p>A real-feeling terminal, right in your browser. Launch a <b>claude</b> or <b>codex</b> agent, let it work in a sandboxed repo (<code>ls</code>, <code>cd</code>, <code>cat</code> all work), then hover and click the evidence to inspect the exact lines. No account, no install.</p>
+    </div>
+
+    <div class="pg-shell" id="pgShell">
+      <div class="pg-topbar">
+        <span class="lights"><i></i><i></i><i></i></span>
+        <span class="pg-ttl">pageguide — simulated playground</span>
+        <div class="pg-tasktabs" role="tablist" aria-label="Playground tasks">
+          <button class="pg-ttab" role="tab" data-task="c1" aria-selected="true" type="button"><span class="ck"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M20 6 9 17l-5-5"/></svg></span>C1 · Unnecessary code</button>
+          <button class="pg-ttab" role="tab" data-task="c2" aria-selected="false" type="button"><span class="ck"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M20 6 9 17l-5-5"/></svg></span>C2 · Shipping bug</button>
+          <button class="pg-ttab" role="tab" data-task="c3" aria-selected="false" type="button"><span class="ck"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M20 6 9 17l-5-5"/></svg></span>C3 · Verify a change</button>
+        </div>
+        <div class="pg-topright">
+          <button class="pg-tbtn" id="pgReset" type="button"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Reset</button>
+          <button class="pg-tbtn" id="pgFull" type="button">⤢ Fullscreen</button>
+        </div>
+      </div>
+      <div class="pg-hints">
+        <span class="hstep"><b>1</b> Start the agent — type <code>claude</code> or <code>codex</code></span>
+        <span class="hsep">→</span>
+        <span class="hstep"><b>2</b> Send the <code>$pg</code> prompt (suggested below), then try your own</span>
+        <span class="hsep">→</span>
+        <span class="hstep"><b>3</b> Click a <span class="hcite">citation link</span> to open the evidence</span>
+        <span class="hsep">→</span>
+        <span class="hstep"><b>4</b> Explore, then answer the questions below</span>
+      </div>
+      <div class="pg-termwrap">
+        <div class="pg-term" id="pgTerm" tabindex="0">
+          <div class="pg-termout" id="pgTermOut"></div>
+          <div class="pg-inputline">
+            <span class="pg-ps1" id="pgPs1"></span>
+            <input class="pg-input" id="pgInput" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Terminal input">
+          </div>
+        </div>
+        <div class="pg-suggests" id="pgSuggests"></div>
+      </div>
+    </div>
+
+    <div class="pg-ws" id="pgWs" tabindex="-1" hidden></div>
+
+    <div class="pg-after" id="pgAfter"></div>
+  </section>
+<script>
+/* ===== Simulated playground (interactive terminal + evidence workspace) ===== */
+(function(){
+  var S=document.getElementById('playground');if(!S)return;
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var shell=document.getElementById('pgShell'),termOut=document.getElementById('pgTermOut'),term=document.getElementById('pgTerm');
+  var input=document.getElementById('pgInput'),ps1=document.getElementById('pgPs1'),sugEl=document.getElementById('pgSuggests');
+  var ws=document.getElementById('pgWs'),after=document.getElementById('pgAfter');
+  var ANNC=['#c792ea','#6fb4f2','#6fd38a'];
+  var SHORT={c1:'$pg review order_total for removable logic',c2:'$pg does the shipping fee follow the policy?',c3:'$pg Blank name should show Hello, friend!'};
+  var FREE_EX={c1:['$pg show me the simplified order_total','$pg run the example'],c2:['$pg what input proves the bug?','$pg run checkout.py 55'],c3:['$pg show the live page for both links','$pg what exactly did you change?']};
+  var FREE_SUM={c1:'The only removable logic is the duplicate return branch on lines 13–14 — both paths return the same total.',c2:'The shipping fee is taken from the raw subtotal on line 17 instead of the discounted amount, so $50–$59 orders ship free by mistake.',c3:'The greeting now falls back to "friend" on line 15 when the name is blank, and Sam is unchanged.'};
+  var cur='c1',runId=0,selIdx=0;
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function codeHTML(raw){var m=raw.match(/^(\s*)(#.*)$/);if(m)return esc(m[1])+'<span class="cm">'+esc(m[2])+'</span>';return esc(raw)||'&nbsp;';}
+  function copy(txt){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).catch(function(){});}if(typeof showToast==='function')showToast('Copied to clipboard');}
+
+  var F={
+    c1_order:['def subtotal(price, quantity):','    return price * quantity','','','def shipping_fee(amount):','    return 0 if amount >= 50 else 5','','','def order_total(price, quantity):','    amount = subtotal(price, quantity)','    total = amount + shipping_fee(amount)','','    if quantity == 1:','        return total','    return total','','','if __name__ == "__main__":','    print(f"One shirt: ${order_total(15, 1)}")','    print(f"Two shirts: ${order_total(15, 2)}")'],
+    c1_readme:['# Shirt checkout review','','A shirt costs $15. Shipping is $5 on orders below $50 and','free on orders of $50 or more. Find logic you could remove','while keeping checkout behavior the same.','','## Run the example','','    python3 order.py','','You should see:','','    One shirt: $20','    Two shirts: $35'],
+    c2_checkout:['import argparse','','','def discounted_subtotal(subtotal):','    # Apply the $10 discount without going below $0.','    return max(0, subtotal - 10)','','','def shipping_fee(amount):','    # Ship free at $50 or more; otherwise charge $5.','    return 0 if amount >= 50 else 5','','','def quote_shipping(subtotal):','    # Calculate shipping from the discounted subtotal.','    discounted = discounted_subtotal(subtotal)','    return discounted, shipping_fee(subtotal)','','','if __name__ == "__main__":','    parser = argparse.ArgumentParser(description="Show the discounted subtotal and shipping fee.")','    parser.add_argument("subtotal", type=int, help="whole-dollar subtotal before discount")','    args = parser.parse_args()','    if args.subtotal < 0:','        parser.error("Enter a nonnegative subtotal.")','    discounted, fee = quote_shipping(args.subtotal)','    print(f"Discounted subtotal: ${discounted}")','    print(f"Shipping fee: ${fee}")'],
+    c2_readme:['# Checkout trace','','Every order gets $10 off, down to a minimum of $0. Shipping','is free if the discounted subtotal is at least $50.','Otherwise shipping costs $5.','','Run one example with Python 3:','','    python3 checkout.py 65','','The only input is the subtotal, before the discount.'],
+    c3_app:['from http.server import BaseHTTPRequestHandler, HTTPServer','from pathlib import Path','from urllib.parse import parse_qs, urlsplit','','','def greeting(name):','    return f"Hello, {name}!"','','','class Handler(BaseHTTPRequestHandler):','    def do_GET(self):','        request = urlsplit(self.path)','        if request.path == "/hello":','            name = parse_qs(request.query).get("name", [""])[0]','            body = greeting(name)','            content_type = "text/plain"','        elif request.path == "/":','            body = Path(__file__).with_name("guide.html").read_text(encoding="utf-8")','            content_type = "text/html"','        else:','            self.send_error(404)','            return','','        self.send_response(200)','        self.send_header("Content-Type", content_type + "; charset=utf-8")','        self.end_headers()','        self.wfile.write(body.encode("utf-8"))','','','if __name__ == "__main__":','    print("Open http://127.0.0.1:8765/ in your browser.", flush=True)','    HTTPServer(("127.0.0.1", 8765), Handler).serve_forever()'],
+    c3_guide:['<!doctype html>','<html lang="en">','<title>Hello playground</title>','<main>','  <h1>Hello playground</h1>','  <h2>With a name</h2>','  <p>The greeting includes the name you give.','     For example, Sam sees “Hello, Sam!”</p>','  <h2>Without a name</h2>','  <p>Visitors who leave their name blank','     should see “Hello, friend!”</p>','  <p><a href="/hello?name=Sam">Visit as Sam</a> ·','     <a href="/hello">Visit without a name</a></p>','</main>'],
+    c3_readme:['# Hello playground','','A tiny app says hello. Review one change made by your','coding agent.','','Start the app:','','    python3 app.py','','Open http://127.0.0.1:8765/ and try both links.']
+  };
+
+  var TASKS={
+    c1:{id:'c1',label:'C1 · Unnecessary code',repo:'shirt-checkout',
+      files:{'order.py':F.c1_order,'README.md':F.c1_readme},
+      prompt:'Use PageGuide to review order_total. Is there any logic we could remove while keeping the result the same? Leave the code unchanged.',
+      intro:'I’ll trace order_total for one and two shirts.',tools:[{n:'Read',a:'order.py',r:'20 lines'},{n:'Trace',a:'order_total(15,1) and (15,2)',r:'both paths return total'},{n:'$pg cite',a:'order.py:13-15',r:'evidence saved'}],
+      answer:'<div class="t">Explaining removable logic without code changes</div>'
+        +'<div class="hd">Redundant branch identified</div>'
+        +'<p><span class="pg-cite" data-ann="2">order.py:13–15</span> guards a <b>return</b> that is identical to the one directly below it:</p>'
+        +'<div class="fence"><div class="fl">```python</div><div class="fc">    <span class="kw">if</span> quantity == 1:\n        <span class="kw">return</span> total\n    <span class="kw">return</span> total</div><div class="fl">```</div></div>'
+        +'<p>Both paths return the same <span class="kw">total</span>, so lines 13–14 can be removed with no change in behavior.</p>'
+        +'<p><b>Reproduction:</b> <span class="cmd">python3 order.py</span></p>'
+        +'<ul><li>One shirt: $20</li><li>Two shirts: $35 (<span class="pg-cite" data-ann="1">captured output</span>)</li></ul>'
+        +'<p class="foot">The code was left unchanged. Click a citation to inspect the evidence; press <b>q</b> or <b>Esc</b> to close.</p>',
+      evLabel:'order.py L13-15',
+      run:{'order.py':['One shirt: $20','Two shirts: $35']},
+      ws:{mainFile:'order.py',block:[9,15],focus:[13,14,15],
+        files:{'order.py':{lines:F.c1_order},'README.md':{lines:F.c1_readme,block:[3,5]}},
+        ann:[
+          {t:'ONE SHIRT FOLLOWS THE IF PATH',x:'For quantity 1, amount is 15, shipping is 5, and total is 20. The condition is true, so line 14 returns that total.',lines:[13,14],focus:13},
+          {t:'TWO SHIRTS SKIP TO THE SAME RETURN',x:'For quantity 2, amount is 30, shipping is 5, and total is 35. The condition is false, so execution reaches line 15 and returns total.',lines:[15],focus:15},
+          {t:'THE CONDITIONAL IS UNNECESSARY',x:'Both paths return the exact same value. Lines 13-14 can be removed, leaving the single return on line 15. This works for every quantity, because whether the condition is true or false the function returns total.',lines:[13,14,15],focus:14}
+        ],
+        diagram:'c1'},
+      check:{q:'Which lines would you simplify, and why would an order for two shirts still return the same total?',
+        opts:[{correct:true,html:'Delete the <code>if quantity == 1: return total</code> branch — both branches return the same <code>total</code>, so quantity never changes the result.'},
+          {html:'Make <code>shipping_fee</code> always return 0 so every order ships free.'},
+          {html:'Remove the final <code>return total</code> so only single-shirt orders are handled.'}],
+        ok:'Right. For two shirts, <code>subtotal</code> is $30 and <code>shipping_fee(30)</code> is $5, so <code>total</code> is $35 — the same value the line after the <code>if</code> returns. Both branches match for any quantity, so the <code>if</code> is dead code.',
+        bad:'Not quite. Lines 13–15 both <code>return total</code> — the same variable, unchanged. Changing <code>shipping_fee</code> or dropping the last <code>return</code> would change the result.'},
+      survey:{rows:[{type:'rate',id:'c1-hl',label:'PageGuide highlighting — for locating the duplicate return paths'},
+          {type:'rate',id:'c1-ex',label:'Explanation box — for understanding why the conditional is unnecessary'}],
+        open:'What did you check before deciding whether you agreed with the PageGuide finding?'}
+    },
+    c2:{id:'c2',label:'C2 · Shipping bug',repo:'checkout-trace',
+      files:{'checkout.py':F.c2_checkout,'README.md':F.c2_readme},
+      prompt:'Use PageGuide to check whether the calculator follows the shipping policy. Show me the evidence for your answer, and leave the code unchanged.',
+      intro:'I’ll check the shipping policy against the code.',tools:[{n:'Read',a:'README.md, checkout.py',r:'policy + 28 lines'},{n:'Trace',a:'subtotal 55 → quote_shipping',r:'fee uses the raw subtotal'},{n:'$pg cite',a:'checkout.py:17',r:'evidence saved'}],
+      answer:'<div class="t">Explaining the bug without code changes</div>'
+        +'<div class="hd">Bug identified</div>'
+        +'<p><span class="pg-cite" data-ann="1">checkout.py:17</span> passes the <b>original subtotal</b> to <span class="fn">shipping_fee()</span>:</p>'
+        +'<div class="fence"><div class="fl">```python</div><div class="fc">    <span class="kw">return</span> discounted, shipping_fee(subtotal)</div><div class="fl">```</div></div>'
+        +'<p>It should pass <span class="kw">discounted</span>. Original subtotals from $50–$59 then incorrectly receive free shipping.</p>'
+        +'<p><b>Reproduction:</b> <span class="cmd">python3 checkout.py 55</span></p>'
+        +'<ul><li>Discounted subtotal: $45</li><li>Expected shipping: $5</li><li>Actual shipping: $0 (<span class="pg-cite" data-ann="2">captured output</span>)</li></ul>'
+        +'<p class="foot">The code was left unchanged. Click a citation to inspect the evidence; press <b>q</b> or <b>Esc</b> to close.</p>',
+      evLabel:'checkout.py L14-17',
+      run:{'checkout.py':null},
+      ws:{mainFile:'checkout.py',block:[14,17],focus:[16,17],
+        files:{'checkout.py':{lines:F.c2_checkout},'README.md':{lines:F.c2_readme,block:[3,5]}},
+        ann:[
+          {t:'THE DISCOUNT IS COMPUTED',x:'Line 16 sets discounted = max(0, subtotal - 10). For a $55 order that is $45, which is below the $50 free-shipping threshold.',lines:[16],focus:16},
+          {t:'BUT THE RAW SUBTOTAL IS PASSED',x:'Line 17 calls shipping_fee(subtotal), passing the raw $55 instead of the $45 discounted value. The comment on line 15 even says to use the discounted amount.',lines:[15,17],focus:17},
+          {t:'SO THE FEE IS WRONG',x:'shipping_fee(55) returns 0 because 55 is at least 50. The policy requires $5, since the discounted $45 is below $50. The fix is to pass discounted on line 17.',lines:[17],focus:17}
+        ],
+        diagram:'c2'},
+      check:{q:'For a $55 order, what fee does the policy require, and what fee does the code produce?',
+        opts:[{correct:true,html:'<b>$5</b> required, <b>$0</b> produced'},{html:'<b>$0</b> required, <b>$0</b> produced'},{html:'<b>$5</b> required, <b>$5</b> produced'},{html:'<b>$0</b> required, <b>$5</b> produced'}],
+        ok:'Exactly. $55 − $10 = $45 discounted, below $50, so the policy requires <b>$5</b>. But the code passes the raw $55 to <code>shipping_fee</code>; $55 ≥ $50, so it returns <b>$0</b>. The fix is to pass <code>discounted</code> on line 17.',
+        bad:'Read the two annotations together. The discounted subtotal is $45 (below $50 → policy wants $5), but the code tests the raw $55 (≥ $50 → it returns $0). So it is $5 required, $0 produced.'},
+      survey:{rows:[{type:'rate',id:'c2-hl',label:'PageGuide highlighting — for locating the line responsible for the incorrect fee'},
+          {type:'rate',id:'c2-ex',label:'Explanation box — for understanding why that line gives the wrong fee'}],
+        open:'What did you check before deciding whether you agreed with the PageGuide finding?'}
+    },
+    c3:{id:'c3',label:'C3 · Verify a change',repo:'hello-playground',
+      files:{'app.py':F.c3_app,'guide.html':F.c3_guide,'README.md':F.c3_readme},
+      turns:[
+        {short:'$pg where is "Hello, Sam!" created?',edit:false,
+         intro:'I’ll find where the greeting text is built.',tools:[{n:'Read',a:'app.py',r:'32 lines'},{n:'Grep',a:'greeting',r:'app.py:6-7, app.py:15'},{n:'$pg diagram',a:'request flow',r:'6 components'}],
+         answer:'<div class="t">Understanding how the greeting is produced</div>'
+          +'<div class="hd">Where Hello, Sam! is created</div>'
+          +'<p>A request to <span class="pg-cite" data-ann="2">app.py:13</span> reads the name from the query, then <span class="pg-cite" data-ann="0">app.py:7</span> wraps it with <span class="fn">greeting()</span>:</p>'
+          +'<div class="fence"><div class="fl">```python</div><div class="fc"><span class="kw">def</span> greeting(name):\n    <span class="kw">return</span> f"Hello, {name}!"</div><div class="fl">```</div></div>'
+          +'<p>So <span class="kw">?name=Sam</span> flows in as <code>name</code> and renders <b>Hello, Sam!</b> A blank name currently renders <b>Hello, !</b></p>'
+          +'<p><b>See the flow:</b> open <span class="cmd">[G Diagram]</span> for the full request path.</p>'
+          +'<p class="foot">No code was changed yet. Click a citation to inspect the evidence; press <b>q</b> or <b>Esc</b> to close.</p>'},
+        {short:'$pg Blank name should show Hello, friend!',edit:true,
+         intro:'I’ll make the one-line change to app.py.',tools:[{n:'Edit',a:'app.py:15',r:'greeting(name or "friend")'},{n:'$pg snapshot',a:'/hello (blank name)',r:'Hello, friend!'}],
+         answer:'<div class="t">Explaining the change I made</div>'
+          +'<div class="hd">One-line edit applied</div>'
+          +'<p><span class="pg-cite" data-ann="1">app.py:15</span> now falls back to <span class="fn">"friend"</span> when the name is blank:</p>'
+          +'<div class="fence"><div class="fl">```python</div><div class="fc">    body = greeting(name <span class="kw">or</span> "friend")</div><div class="fl">```</div></div>'
+          +'<p>A blank name becomes <span class="kw">friend</span>; a real name like Sam is left unchanged.</p>'
+          +'<p><b>Verify:</b> <span class="cmd">open http://127.0.0.1:8765/</span></p>'
+          +'<ul><li>Visit as Sam: Hello, Sam!</li><li>Visit without a name: Hello, friend! (<span class="pg-cite" data-ann="2" data-tool="live">webpage snapshot</span>)</li></ul>'
+          +'<p class="foot">Open the evidence for the diagram and live page; press <b>q</b> or <b>Esc</b> to close.</p>'}
+      ],
+      evLabel:'app.py L15',
+      run:{'app.py':['Open http://127.0.0.1:8765/ in your browser.','(server simulated — use the [W Live] tab inside the evidence workspace)']},
+      ws:{mainFile:'app.py',block:[10,15],focus:[13,14,15],
+        files:{'app.py':{lines:F.c3_app,after:'            body = greeting(name or "friend")'},'guide.html':{lines:F.c3_guide},'README.md':{lines:F.c3_readme}},
+        ann:[
+          {t:'THE GREETING FUNCTION',x:'greeting(name) on line 7 returns f"Hello, {name}!". Whatever value it receives is placed into the text.',lines:[6,7],focus:7},
+          {t:'THE GREETING CALL (LINE 15)',x:'Line 15 builds the response body with greeting(...). The one-line change passes name or "friend", so a blank name falls back to "friend" while a real name is kept.',lines:[15],focus:15},
+          {t:'BOTH LINKS BEHAVE AS ASKED',x:'Visit as Sam sends ?name=Sam and shows Hello, Sam!. Visit without a name sends no name; after the change it shows Hello, friend!. Confirm on the Live tab.',lines:[13,14,15],focus:14}
+        ],
+        diagram:'c3',live:true},
+      check:{q:'Would you accept this change? Check both links, and point to the code that explains what you saw.',
+        opts:[{correct:true,html:'Accept — line 15 now passes <code>name or "friend"</code>, so a blank name shows <b>Hello, friend!</b> and <code>?name=Sam</code> is unchanged.'},
+          {html:'Reject — Sam now sees the fallback instead of his name.'},
+          {html:'Reject — a blank visitor still sees <b>Hello, !</b>'}],
+        ok:'Agreed. On the Live tab, “Visit without a name” renders <b>Hello, friend!</b> and “Visit as Sam” still renders <b>Hello, Sam!</b> — both match line 15, where <code>name or "friend"</code> only substitutes when the name is empty.',
+        bad:'Open the Live tab and click both links, then toggle Before / After. Sam still sees <b>Hello, Sam!</b> and the blank visitor now sees <b>Hello, friend!</b> — the change does exactly what was asked.'},
+      survey:{rows:[{type:'head',label:'How useful was each for understanding how the app produces a greeting?'},
+          {type:'rate',id:'c3-u-ex',label:'Code explanation box'},
+          {type:'rate',id:'c3-u-dg',label:'Diagram'},
+          {type:'head',label:'How useful was each for deciding whether to accept the change?'},
+          {type:'rate',id:'c3-a-dg',label:'Diagram'},
+          {type:'rate',id:'c3-a-ex',label:'Code explanation box'},
+          {type:'rate',id:'c3-a-lw',label:'Live webpage'}],
+        open:'What did you check before deciding whether you agreed with the PageGuide finding?'}
+    }
+  };
+
+  function T(){return TASKS[cur];}
+  function loadSurvey(t){try{var v=localStorage.getItem('pg-survey-'+t.id);if(v)t.st.survey=JSON.parse(v)||{};}catch(e){}}
+  function saveSurvey(t){try{localStorage.setItem('pg-survey-'+t.id,JSON.stringify(t.st.survey));}catch(e){}}
+  function initState(t){t.st={cwd:['~',t.repo],hist:[],hi:0,agentRan:false,agentMode:null,agentName:'claude',turn:0,edited:false,reviewed:{},done:false,wsFile:t.ws.mainFile,survey:{},clicked:null,termHTML:null};loadSurvey(t);}
+  function turnList(t){return t.turns||[{short:SHORT[t.id],intro:t.intro,tools:t.tools,answer:t.answer,edit:false}];}
+  function ccTool(tl){return '<div class="cc-line"><span class="dot done">●</span> <b class="tn">'+esc(tl.n)+'</b>(<span class="arg">'+esc(tl.a)+'</span>)</div>'+(tl.r?'<div class="cc-sub">└ '+esc(tl.r)+'</div>':'');}
+  function shortOf(t){var L=turnList(t);return L[Math.min(t.st.turn,L.length-1)].short;}
+  Object.keys(TASKS).forEach(function(k){initState(TASKS[k]);});
+
+  /* ---------- terminal ---------- */
+  function pathStr(t){return t.st.cwd.join('/');}
+  function setPs1(){var t=T();if(t.st.agentMode){ps1.innerHTML='<span class="pg-aprompt">'+t.st.agentMode+' ❯</span>';}else{ps1.innerHTML='<span class="dir">'+pathStr(t)+'</span> %';}}
+  function scroll(){term.scrollTop=term.scrollHeight;}
+  function out(html,cls){var d=document.createElement('div');d.className='ln'+(cls?' '+cls:'');d.innerHTML=html;termOut.appendChild(d);scroll();return d;}
+  function echo(raw){out('<span class="pg-cmd"><span class="ps">'+pathStr(T())+' %</span> <span class="uc">'+esc(raw)+'</span></span>');}
+
+  function inRepo(t){return t.st.cwd.length===2&&t.st.cwd[1]===t.repo;}
+  function doCd(arg){var t=T();
+    if(!arg||arg==='~'||arg==='/'){t.st.cwd=['~'];return;}
+    if(arg==='..'){if(inRepo(t))t.st.cwd=['~'];return;}
+    if(arg===t.repo||arg===t.repo+'/'){if(t.st.cwd.length===1){t.st.cwd=['~',t.repo];return;}}
+    out('cd: no such file or directory: '+esc(arg),'err');
+  }
+  function doLs(){var t=T();
+    if(inRepo(t)){out(Object.keys(t.files).map(function(f){return '<span class="blu">'+f+'</span>';}).join('   '));}
+    else{out('<span class="blu">'+t.repo+'/</span>');}
+  }
+  function doCat(arg){var t=T();
+    if(!inRepo(t)){out('cat: '+esc(arg||'')+': No such file or directory (cd into '+t.repo+' first)','err');return;}
+    if(!arg||!t.files[arg]){out('cat: '+esc(arg||'')+': No such file or directory','err');return;}
+    t.files[arg].forEach(function(l){out('<span class="dim">'+(l===''?'&nbsp;':codeHTML(l))+'</span>');});
+  }
+  function doPython(arg){var t=T();
+    if(!inRepo(t)){out('python3: can’t open file '+esc(arg||'')+' (cd into '+t.repo+' first)','err');return;}
+    if(t.id==='c1'&&arg==='order.py'){out('One shirt: $20');out('Two shirts: $35');return;}
+    if(t.id==='c2'&&arg==='checkout.py'){out('usage: checkout.py [-h] subtotal','err');out('checkout.py: error: the following arguments are required: subtotal','err');return;}
+    if(t.id==='c3'&&arg==='app.py'){out('Open http://127.0.0.1:8765/ in your browser.');out('<span class="dim">(server simulated — open the evidence workspace and use the [W Live] tab)</span>');return;}
+    out('python3: can’t open file '+esc(arg||''),'err');
+  }
+  function doPythonArgs(parts){var t=T();
+    if(t.id==='c2'&&inRepo(t)&&parts[1]==='checkout.py'&&parts[2]!=null){
+      var n=parseInt(parts[2],10);if(isNaN(n)||n<0){out('checkout.py: error: Enter a nonnegative subtotal.','err');return true;}
+      var disc=Math.max(0,n-10);var fee=n>=50?0:5;
+      out('Discounted subtotal: $'+disc);out('Shipping fee: $'+fee+(fee===0&&disc<50?'   <span class="err"># policy wanted $5</span>':''));return true;}
+    return false;
+  }
+
+  function agentBanner(name,t){
+    var nm=name==='codex'?'Codex CLI':'Claude Code';
+    out('<span class="acc">✦ '+nm+'</span> <span class="dim">· pageguide skill active · cwd '+pathStr(t)+'</span>');
+  }
+  function doAgent(name){var t=T();
+    if(!inRepo(t)){out('<span class="err">'+name+': open a project first</span> — try <span class="yel">cd '+t.repo+'</span>','');return;}
+    enterAgent(name);
+  }
+  function enterAgent(name){var t=T();t.st.agentMode=name;t.st.agentName=name;
+    var nm=name==='codex'?'Codex CLI':'Claude Code',model=name==='codex'?'gpt-5-codex':'claude-opus-4.8',glyph=name==='codex'?'▚':'✦',cc=name==='codex'?'blu':'acc';
+    out('<div class="pg-agentbox"><div class="nm '+cc+'">'+glyph+' '+nm+'</div>'
+      +'<div class="dim">model '+model+' · cwd '+pathStr(t)+' · skill: <span class="acc">pageguide</span> (evidence on)</div>'
+      +'<div class="dim">Type a prompt and press Enter — start with the suggestion below, then ask it anything else. <span class="yel">/exit</span> leaves the session.</div></div>');
+    input.value=shortOf(t);setPs1();setAgentSuggests(t);input.focus();
+  }
+  function exitAgent(t,announce){t.st.agentMode=null;if(announce)out('<span class="dim">left the agent session.</span>');input.value='';setPs1();updateSuggests();}
+  function setAgentSuggests(t){var L=turnList(t),more=t.st.turn<L.length,h='<span class="sg-lbl">'+(more?(t.st.turn>0?'next prompt':'suggested prompt'):'your turn — ask anything')+'</span>';
+    if(more){h+='<button class="pg-sg" type="button" data-aprompt="1"><b>'+esc(shortOf(t))+'</b></button>';}
+    else{(FREE_EX[t.id]||[]).forEach(function(ex){h+='<button class="pg-sg" type="button" data-cmd="'+ex.replace(/"/g,'&quot;')+'">'+esc(ex)+'</button>';});h+='<button class="pg-sg" type="button" data-cmd="pg open">pg open</button>';}
+    h+='<button class="pg-sg" type="button" data-cmd="/exit">/exit</button>';sugEl.innerHTML=h;
+  }
+  function agentSubmit(v){var t=T();var cmd=(v==null?'':v).trim();
+    if(cmd==='/exit'||cmd==='exit'){out('<span class="pg-aprompt">❯</span> <span class="uc">'+esc(cmd)+'</span>');exitAgent(t,true);return;}
+    if(cmd==='pg open'||cmd==='open'){out('<span class="pg-aprompt">❯</span> <span class="uc">'+esc(cmd)+'</span>');openWs();return;}
+    var L=turnList(t),scripted=t.st.turn<L.length,turn=scripted?L[t.st.turn]:null,ti=t.st.turn;
+    out('<span class="pg-aprompt">❯</span> <span class="uc">'+esc(cmd||(turn?turn.short:''))+'</span>');
+    t.st.agentRan=true;if(turn&&turn.edit)t.st.edited=true;var mine=++runId;
+    var intro=turn?turn.intro:'Let me look into that with PageGuide.';
+    var tools=(turn?turn.tools:[{n:'Search',a:(cmd.replace(/^\$pg\s*/,'')||t.repo),r:'pageguide evidence'},{n:'$pg cite',a:t.evLabel,r:'evidence saved'}]);
+    out('<div class="cc-line intro"><span class="dot run">●</span> '+esc(intro)+'</div>');
+    var k=0;
+    function step(){if(mine!==runId)return;
+      if(k<tools.length){out(ccTool(tools[k]));k++;setTimeout(step,reduce?90:430);return;}
+      if(turn){finishAgent(t,turn,ti);}
+      else{out('<div class="pg-amd">'+freeform(t,cmd)+'</div>');buildAfter();setAgentSuggests(t);scroll();}
+    }
+    setTimeout(step,reduce?150:430);
+  }
+  function finishAgent(t,turn,ti){
+    out('<div class="pg-amd">'+turn.answer+'</div>');
+    var L=turnList(t);t.st.turn=ti+1;
+    buildAfter();
+    input.value=(t.st.turn<L.length?shortOf(t):'');
+    setAgentSuggests(t);scroll();
+  }
+  function freeform(t,prompt){var p=(prompt||'').toLowerCase(),last=t.ws.ann.length-1;
+    function cite(i,label){return '<span class="pg-cite" data-ann="'+i+'">'+label+'</span>';}
+    if(/diagram|architecture|flow|map|trace|request/.test(p))
+      return '<div class="hd">Request flow</div><p>I mapped the components with PageGuide. Open the system map: <span class="pg-cite" data-ann="0" data-tool="diagram">[G Diagram]</span>.</p><p class="foot">Press q or Esc to close.</p>';
+    if(t.id==='c3'&&/live|page|browser|webpage|snapshot|render|link/.test(p))
+      return '<div class="hd">Live result</div><p>I captured both homepage links as snapshots: <span class="pg-cite" data-ann="2" data-tool="live">webpage snapshot</span>.</p><p class="foot">Press q or Esc to close.</p>';
+    if(/run|test|execute|python|try|prove|input|reproduce/.test(p)){
+      var cmd=t.id==='c2'?'checkout.py 55':t.id==='c1'?'order.py':'app.py';
+      return '<div class="hd">Reproduction</div><p>Run <span class="cmd">python3 '+cmd+'</span> to confirm; the captured output is in the evidence ('+cite(last,t.evLabel)+').</p><p class="foot">Type <span class="yel">/exit</span> to drop to a shell and run it yourself.</p>';}
+    if(t.id!=='c3'&&/fix|change|edit|refactor|remove|patch|apply|rewrite/.test(p))
+      return '<div class="hd">Suggested fix (not applied)</div><p>This is a review task, so I left the code unchanged — the fix is shown in the evidence ('+cite(last,t.evLabel)+').</p><p class="foot">Click the citation to inspect it; press q or Esc to close.</p>';
+    return '<p>I used PageGuide to inspect <b>'+t.repo+'</b>. '+FREE_SUM[t.id]+' '+cite(last,t.evLabel)+'</p><p class="foot">Click the citation to open the evidence; press q or Esc to close.</p>';
+  }
+
+  function execute(raw){
+    var cmd=raw.trim();echo(raw);
+    if(!cmd){return;}
+    var t=T();t.st.hist.push(cmd);t.st.hi=t.st.hist.length;
+    var parts=cmd.split(/\s+/),c=parts[0];
+    if(c==='help'){
+      out('<span class="dim">commands</span>');
+      out('  <span class="yel">ls</span>            list files        <span class="yel">cd</span> &lt;dir&gt;   change directory');
+      out('  <span class="yel">cat</span> &lt;file&gt;    print a file      <span class="yel">pwd</span>        print path');
+      out('  <span class="yel">python3</span> &lt;file&gt; run a file       <span class="yel">clear</span>      clear screen');
+      out('  <span class="yel">claude</span> | <span class="yel">codex</span>  start the agent on this task');
+      out('  <span class="yel">pg open</span>       open the PageGuide evidence workspace');
+    }
+    else if(c==='clear'){termOut.innerHTML='';}
+    else if(c==='ls'||c==='ll'||c==='dir'){doLs();}
+    else if(c==='pwd'){out(pathStr(t).replace('~','/home/you'));}
+    else if(c==='cd'){doCd(parts[1]);}
+    else if(c==='cat'||c==='less'||c==='more'){doCat(parts[1]);}
+    else if(c==='python3'||c==='python'){if(!doPythonArgs(parts))doPython(parts[1]);}
+    else if(c==='claude'||c==='codex'){doAgent(c);}
+    else if(c==='pg'){if(parts[1]==='open'){if(t.st.agentRan)openWs();else out('run the agent first: <span class="yel">claude</span>','');}else out('pg: unknown subcommand (try: pg open)','err');}
+    else if(c==='open'){if(t.st.agentRan)openWs();else out('run the agent first: <span class="yel">claude</span>','');}
+    else{out('command not found: '+esc(c)+'  <span class="dim">(try help)</span>','err');}
+    if(!t.st.agentMode){setPs1();updateSuggests();}
+  }
+
+  function updateSuggests(){var t=T();if(t.st.agentMode){setAgentSuggests(t);return;}var items;
+    if(!inRepo(t))items=[['cd '+t.repo,'cd '+t.repo],['ls','ls']];
+    else if(!t.st.agentRan)items=[['claude','<b>claude</b>'],['codex','codex'],['cat '+t.ws.mainFile,'cat '+t.ws.mainFile],['ls','ls']];
+    else items=[['pg open','<b>pg open</b>'],(t.id==='c2'?['python3 checkout.py 55','python3 checkout.py 55']:(t.id==='c1'?['python3 order.py','python3 order.py']:['cat guide.html','cat guide.html'])),['clear','clear']];
+    sugEl.innerHTML='<span class="sg-lbl">try</span>'+items.map(function(it){return '<button class="pg-sg" type="button" data-cmd="'+it[0].replace(/"/g,'&quot;')+'">'+it[1]+'</button>';}).join('');
+  }
+  function printIntro(t){
+    termOut.innerHTML='';
+    out('<span class="dim">PageGuide simulated playground — no install, no account, nothing leaves this page.</span>');
+    out('<span class="dim">You are in </span><span class="blu">'+t.repo+'/</span><span class="dim"> with a scripted coding agent ready.</span>');
+    out('<span class="dim">Type <span class="yel">claude</span> or <span class="yel">codex</span> to start the agent — or explore with <span class="yel">ls</span>, <span class="yel">cat</span>. <span class="yel">help</span> for all commands.</span>');
+    out('&nbsp;');
+  }
+
+  /* ---------- evidence workspace ---------- */
+  function savedStamp(){var d=new Date();function p(n){return (n<10?'0':'')+n;}
+    return d.getUTCFullYear()+'-'+p(d.getUTCMonth()+1)+'-'+p(d.getUTCDate())+'T'+p(d.getUTCHours())+':'+p(d.getUTCMinutes())+':'+p(d.getUTCSeconds())+' UTC';}
+  function wsRow(n,raw,cls,annOf,isMain){
+    var g='';if(isMain&&annOf&&annOf[n]){annOf[n].forEach(function(i){g+='<span class="gn" style="background:'+ANNC[i]+'">'+(i+1)+'</span>';});}
+    return '<div class="'+cls+'" data-n="'+n+'"><span class="g">'+g+'</span><span class="n">'+n+'</span><span class="pipe">│</span><span class="c">'+codeHTML(raw)+'</span></div>';
+  }
+  function renderWsCode(t){
+    var fn=t.st.wsFile,f=t.ws.files[fn],lines=f.lines.slice();
+    if(t.id==='c3'&&fn==='app.py'&&f.after)lines[14]=f.after;
+    var isMain=(fn===t.ws.mainFile);
+    var annOf={};if(isMain){t.ws.ann.forEach(function(a,i){a.lines.forEach(function(n){(annOf[n]=annOf[n]||[]).push(i);});});}
+    var selLines={};if(isMain&&selIdx>=0){t.ws.ann[selIdx].lines.forEach(function(n){selLines[n]=1;});}
+    var block=f.block||(isMain?t.ws.block:null);
+    var focusSet={};((isMain?t.ws.focus:null)||[]).forEach(function(n){focusSet[n]=1;});
+    var h='<div class="pg-ws-codehdr">┌─ &gt; '+fn+' '+'─'.repeat(Math.max(0,22-fn.length))+'</div>';
+    for(var i=0;i<lines.length;i++){var n=i+1;
+      var cls='pg-cl';if(block&&n>=block[0]&&n<=block[1])cls+=' block';if(focusSet[n])cls+=' focus';if(selLines[n])cls+=' sel';
+      h+=wsRow(n,lines[i],cls,annOf,isMain);
+    }
+    return h;
+  }
+  function wsHTML(t){
+    var revN=Object.keys(t.st.reviewed).length,tot=t.ws.ann.length;
+    var tools='<button class="pg-wbtn" data-tool="diagram">[G Diagram]</button>'
+      +'<button class="pg-wbtn" data-tool="files">[T Files]</button>'
+      +'<button class="pg-wbtn" data-tool="note">[V Note]</button>'
+      +(t.ws.live?'<button class="pg-wbtn" data-tool="live">[W Live]</button>':'')
+      +'<button class="pg-wbtn" data-tool="help">[? Help]</button>'
+      +'<span class="pg-ws-rev" id="pgRev">'+revN+'/'+tot+' reviewed</span>';
+    var anns=t.ws.ann.map(function(a,i){return '<div class="pg-ann'+(i===selIdx?' on':'')+'" data-i="'+i+'" style="--ac:'+ANNC[i]+'">'
+      +'<div class="at"><span class="num">'+(i+1)+'</span>'+esc(a.t)+'</div>'
+      +'<div class="ax">'+esc(a.x)+'</div>'
+      +'<button class="copy" data-copyann="'+i+'" type="button">[ COPY ]</button></div>';}).join('');
+    return '<div class="pg-ws-head"><span class="pg-ws-brand">PageGuide Evidence</span>'
+      +'<button class="pg-wbtn pg-ws-close" data-tool="close" type="button">[ Q Close ]</button>'
+      +'<div class="pg-ws-h1">PAGEGUIDE / CODE WORKSPACE &nbsp; <b id="pgWsFile">'+t.st.wsFile+'</b></div>'
+      +'<div class="pg-ws-h2"><b>'+t.st.wsFile+'</b> · evidence saved '+savedStamp()+'</div></div>'
+      +'<div class="pg-ws-toolbar">'+tools+'</div>'
+      +'<div class="pg-ws-tip"><b>*</b> annotated file · <b>[</b> <b>]</b> switch files · <b>Tab</b> next evidence · <b>1–3</b> jump · <b>Esc</b> close</div>'
+      +'<div class="pg-ws-body" id="pgWsBody">'
+      +'<div class="pg-ws-rail" id="pgWsRail"></div>'
+      +'<svg class="pg-ws-conn"></svg>'
+      +'<div class="pg-ws-filecol" id="pgWsFiles" style="display:none"></div>'
+      +'<div class="pg-ws-code" id="pgWsCodeC"><div id="pgWsCode">'+renderWsCode(t)+'</div></div>'
+      +'<div class="pg-ws-anncol"><div class="h">── ANNOTATIONS ──</div>'+anns+'</div>'
+      +'</div>'
+      +'<div class="pg-ws-foot">Q close · click an annotation to highlight its lines · Tab cycles · [G] diagram · [T] files'+(t.ws.live?' · [W] live page':'')+'</div>';
+  }
+  function fileList(t){
+    var h='<div class="h">FILES</div>';Object.keys(t.ws.files).forEach(function(fn){
+      h+='<button class="pg-wfile" data-wfile="'+fn+'" aria-current="'+(fn===t.st.wsFile?'true':'false')+'" type="button">'+(fn===t.ws.mainFile?'* ':'  ')+fn+'</button>';});
+    return h;
+  }
+  function railHTML(t){return t.ws.ann.map(function(a,i){var on=(i===selIdx),rev=t.st.reviewed[i];
+    return '<button class="pg-rdot'+(on?' on':'')+'" data-rdot="'+i+'" type="button" style="--ac:'+ANNC[i]+'" title="'+esc(a.t)+'"><span class="nn">'+(i+1)+'</span><span class="d">'+(rev?'●':'○')+'</span></button>';}).join('');}
+  function updateRail(t){var r=ws.querySelector('#pgWsRail');if(r)r.innerHTML=railHTML(t);}
+  function openWs(initIdx){var t=T();selIdx=(typeof initIdx==='number'&&initIdx>=0&&initIdx<t.ws.ann.length)?initIdx:0;t.st.reviewed[selIdx]=true;
+    ws.hidden=false;ws.innerHTML=wsHTML(t);document.body.style.overflow='hidden';
+    ws.querySelector('#pgWsFiles').innerHTML=fileList(t);updateRail(t);
+    bindWs(t);afterWsReady(t);
+    requestAnimationFrame(function(){drawConn();scrollToAnn(t,true);updateRev(t);});
+    ws.focus();
+  }
+  function closeWs(){ws.hidden=true;ws.innerHTML='';document.body.style.overflow='';if(input)input.focus();}
+  function updateRev(t){var r=ws.querySelector('#pgRev');if(r)r.textContent=Object.keys(t.st.reviewed).length+'/'+t.ws.ann.length+' reviewed';updateRail(t);}
+  function reRenderCode(t){var c=ws.querySelector('#pgWsCode');if(c)c.innerHTML=renderWsCode(t);}
+  function scrollToAnn(t,instant){var a=t.ws.ann[selIdx];if(!a)return;var el=ws.querySelector('.pg-cl[data-n="'+a.focus+'"]');var cc=ws.querySelector('#pgWsCodeC');
+    if(el&&cc){var top=el.offsetTop-cc.clientHeight/2+el.offsetHeight/2;cc.scrollTo({top:Math.max(0,top),behavior:(instant||reduce)?'auto':'smooth'});}}
+  function selectAnn(t,i){if(i<0||i>=t.ws.ann.length)return;selIdx=i;t.st.reviewed[i]=true;
+    ws.querySelectorAll('.pg-ann').forEach(function(c){c.classList.toggle('on',+c.getAttribute('data-i')===i);});
+    reRenderCode(t);updateRev(t);scrollToAnn(t);requestAnimationFrame(drawConn);
+  }
+  function drawConn(){var t=T();var svg=ws.querySelector('.pg-ws-conn');var body=ws.querySelector('#pgWsBody');if(!svg||!body)return;
+    var br=body.getBoundingClientRect();svg.setAttribute('width',br.width);svg.setAttribute('height',br.height);svg.setAttribute('viewBox','0 0 '+br.width+' '+br.height);
+    var p='';t.ws.ann.forEach(function(a,i){
+      var ln=ws.querySelector('.pg-cl[data-n="'+a.focus+'"]');var card=ws.querySelector('.pg-ann[data-i="'+i+'"]');if(!ln||!card)return;
+      var lr=ln.getBoundingClientRect(),cr=card.getBoundingClientRect();
+      if(lr.bottom<br.top+6||lr.top>br.bottom-6)return;
+      var code=ws.querySelector('#pgWsCode');var cx=code?code.getBoundingClientRect().right-br.left:lr.right-br.left;
+      var x1=Math.min(cx,lr.right-br.left),y1=lr.top-br.top+lr.height/2;
+      var x2=cr.left-br.left,y2=cr.top-br.top+22;var sel=(i===selIdx);var op=sel?1:0.42,sw=sel?1.8:1.1;
+      var midX=x1+10+(x2-x1-10)*(0.34+i*0.14);
+      p+='<path d="M'+x1+' '+y1+' H'+midX+' V'+y2+' H'+x2+'" stroke="'+ANNC[i]+'" style="opacity:'+op+';stroke-width:'+sw+'"/>';
+      p+='<rect x="'+(x1-2)+'" y="'+(y1-2)+'" width="4" height="4" fill="'+ANNC[i]+'" style="opacity:'+op+'"/>';
+      p+='<path d="M'+(x2-6)+' '+(y2-4)+' L'+x2+' '+y2+' L'+(x2-6)+' '+(y2+4)+'" fill="none" stroke="'+ANNC[i]+'" style="opacity:'+op+';stroke-width:'+sw+'"/>';
+    });
+    svg.innerHTML=p;
+  }
+  function pane(html){var p=document.createElement('div');p.className='pg-ws-pane';p.innerHTML='<button class="pg-wbtn" data-tool="closepane" style="position:absolute;top:12px;right:14px" type="button">[ Esc ]</button>'+html;
+    ws.querySelector('#pgWsBody').appendChild(p);return p;}
+  function closePane(){var p=ws.querySelector('.pg-ws-pane');if(p)p.remove();}
+  function showDiagram(t){closePane();pane('<div class="pg-ws-diagram">'+diagramHTML(t)+'</div>');requestAnimationFrame(function(){var root=ws.querySelector('.pg-ws-diagram');if(root)drawSmapConns(root,t);});}
+  function showHelp(){closePane();pane('<h3 style="margin:0 0 14px;font-family:var(--font-display);color:var(--term-fg)">Keys</h3>'
+    +'<div style="font-family:var(--font-mono);font-size:13px;line-height:2;color:var(--term-dim)">'
+    +'<div><b style="color:var(--term-fg)">Tab / Shift-Tab</b> — next / previous evidence</div>'
+    +'<div><b style="color:var(--term-fg)">1 2 3</b> — jump to an annotation</div>'
+    +'<div><b style="color:var(--term-fg)">[ ]</b> — previous / next file</div>'
+    +'<div><b style="color:var(--term-fg)">G T V W</b> — diagram / files / note / live</div>'
+    +'<div><b style="color:var(--term-fg)">Esc or Q</b> — close</div></div>');}
+  function showNote(t){closePane();var all=t.ws.ann.map(function(a,i){return (i+1)+'. '+a.t+'\n'+a.x;}).join('\n\n');
+    pane('<h3 style="margin:0 0 14px;font-family:var(--font-display);color:var(--term-fg)">Notes</h3>'
+    +t.ws.ann.map(function(a,i){return '<div style="border-left:3px solid '+ANNC[i]+';padding:2px 0 2px 12px;margin:0 0 14px"><div style="font-weight:700;color:'+ANNC[i]+';font-size:12px;font-family:var(--font-mono)">'+(i+1)+' · '+esc(a.t)+'</div><div style="color:var(--term-fg);font-size:13px;line-height:1.5;margin-top:4px">'+esc(a.x)+'</div></div>';}).join('')
+    +'<button class="pg-wbtn" id="pgCopyAll" type="button">[ Copy all notes ]</button>');
+    var cb=ws.querySelector('#pgCopyAll');if(cb)cb.addEventListener('click',function(){copy(all);});}
+  function showLive(t){closePane();var p=pane('<div id="pgLiveHost"></div>');renderLive(t,p.querySelector('#pgLiveHost'));}
+
+  function dbox(name,idx,path,color,ann){return '<div class="sbox" data-didx="'+idx+'"'+(ann!=null?' data-ann="'+ann+'"':'')+'><div class="nm"><span class="ic">◈</span>'+name+'<span class="tag" style="color:'+color+'">['+idx+']</span></div><div class="pth">'+esc(path)+'</div></div>';}
+  var SMAPCONNS={c1:[{f:1,t:2},{f:1,t:3},{f:1,t:4},{f:1,t:5}],c2:[{f:4,t:1},{f:1,t:2},{f:1,t:3,bad:1}],c3:[{f:7,t:4},{f:4,t:3},{f:3,t:6},{f:4,t:5},{f:5,t:2},{f:2,t:6}]};
+  function drawSmapConns(root,t){var smap=root.querySelector('.smap'),svg=root.querySelector('.smap-conns');if(!smap||!svg)return;
+    var rr=smap.getBoundingClientRect();svg.setAttribute('viewBox','0 0 '+rr.width+' '+rr.height);svg.setAttribute('width',rr.width);svg.setAttribute('height',rr.height);
+    var p='';(SMAPCONNS[t.id]||[]).forEach(function(c){
+      var a=smap.querySelector('.sbox[data-didx="'+c.f+'"]'),b=smap.querySelector('.sbox[data-didx="'+c.t+'"]');if(!a||!b)return;
+      var ar=a.getBoundingClientRect(),br=b.getBoundingClientRect();
+      var col=c.bad?'#ff7b72':'#5a6676',ax=ar.left-rr.left+ar.width/2,bx=br.left-rr.left+br.width/2;
+      var aB=ar.bottom-rr.top,bT=br.top-rr.top,aT=ar.top-rr.top,bB=br.bottom-rr.top;
+      var d;
+      if(bT>=aB-3){var my=(aB+bT)/2;d='M'+ax+' '+aB+' V'+my+' H'+bx+' V'+bT;p+=arrowTo(bx,bT,'down',col);}
+      else if(bB<=aT+3){var my2=(aT+bB)/2;d='M'+ax+' '+aT+' V'+my2+' H'+bx+' V'+bB;p+=arrowTo(bx,bB,'up',col);}
+      else{var aR=ar.right-rr.left,bL=br.left-rr.left,ay=ar.top-rr.top+ar.height/2,by=br.top-rr.top+br.height/2,mx=(aR+bL)/2;d='M'+aR+' '+ay+' H'+mx+' V'+by+' H'+bL;p+=arrowTo(bL,by,'right',col);}
+      p='<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="1.3" stroke-dasharray="4 3"'+(c.bad?'':' opacity="0.8"')+'/>'+p;
+    });
+    svg.innerHTML=p;
+  }
+  function arrowTo(x,y,dir,col){var pts=dir==='down'?(x-4)+' '+(y-6)+' '+(x+4)+' '+(y-6)+' '+x+' '+y:dir==='up'?(x-4)+' '+(y+6)+' '+(x+4)+' '+(y+6)+' '+x+' '+y:(x-6)+' '+(y-4)+' '+(x-6)+' '+(y+4)+' '+x+' '+y;return '<polygon points="'+pts+'" fill="'+col+'"/>';}
+  function rel(a,arrow,b,label,cls){return '<span class="r2"><span class="'+(cls||'a')+'">['+a+']</span>'+arrow+'<span class="'+(cls||'a')+'">['+b+']</span> '+label+'</span>';}
+  var GB='grid-template-columns:repeat(2,minmax(132px,1fr))';
+  function diagramHTML(t){
+    if(t.id==='c3')return '<div class="smap"><svg class="smap-conns"></svg>'
+      +'<div class="smap-top"><span>HELLO PLAYGROUND · ARCHITECTURE &amp; REVIEW EVIDENCE</span><span class="r">PAGEGUIDE / TERMINAL</span></div>'
+      +'<div class="smap-meta">SYSTEM MAP · 6 components · 6 relationships</div>'
+      +'<div class="chiprow"><span class="lbl">STAGES</span><span class="schip">01 HTTP entry</span><span class="ar">→</span><span class="schip">02 Hello route</span><span class="ar">→</span><span class="schip">03 Guide route</span><span class="ar">→</span><span class="schip">04 HTTP output</span></div>'
+      +'<div class="stage-l">01 · HTTP entry</div><div class="boxes" style="'+GB+'">'+dbox('Server',7,'app.py L30-32','#c792ea')+dbox('Router',4,'app.py L11-15','#f0c674')+'</div>'
+      +'<div class="rels">'+rel(7,'→',4,'dispatches request')+'</div>'
+      +'<div class="stage-l">02 · Hello route</div><div class="boxes" style="'+GB+'">'+dbox('Greeting',3,'app.py L6-7','#6fd38a',0)+'</div>'
+      +'<div class="rels">'+rel(4,'→',3,'passes name','g')+rel(3,'→',6,'returns greeting')+'</div>'
+      +'<div class="stage-l">03 · Guide route</div><div class="boxes" style="'+GB+'">'+dbox('Guide loader',5,'app.py L17-19','#e39ff6')+dbox('Guide page',2,'guide.html L5-8','#6fb4f2')+'</div>'
+      +'<div class="rels">'+rel(4,'→',5,'selects guide')+rel(5,'→',2,'reads page')+'</div>'
+      +'<div class="stage-l">04 · HTTP output</div><div class="boxes" style="'+GB+'">'+dbox('Response',6,'app.py L24-27','#f0a0a0',2)+'</div>'
+      +'<div class="rels">'+rel(2,'→',6,'returns HTML')+'</div>'
+      +'<div class="smap-foot">STAGE HANDOFFS · [7]→[4] dispatches · [4]→[3] passes name · [3]→[6] returns greeting · [4]→[5] selects guide · [5]→[2] reads page · [2]→[6] returns HTML</div></div>';
+    if(t.id==='c1')return '<div class="smap"><svg class="smap-conns"></svg>'
+      +'<div class="smap-top"><span>SHIRT CHECKOUT · order_total REVIEW</span><span class="r">PAGEGUIDE / TERMINAL</span></div>'
+      +'<div class="smap-meta">SYSTEM MAP · 5 components · 4 relationships</div>'
+      +'<div class="chiprow"><span class="lbl">STAGES</span><span class="schip">01 Entry</span><span class="ar">→</span><span class="schip">02 Compute</span><span class="ar">→</span><span class="schip">03 Return</span></div>'
+      +'<div class="stage-l">01 · Entry</div><div class="boxes" style="'+GB+'">'+dbox('order_total',1,'order.py L9-15','#c792ea',2)+'</div>'
+      +'<div class="rels">'+rel(1,'→',2,'amount = subtotal')+rel(1,'→',3,'+ shipping_fee')+'</div>'
+      +'<div class="stage-l">02 · Compute</div><div class="boxes" style="'+GB+'">'+dbox('subtotal',2,'order.py L1-2','#6fb4f2')+dbox('shipping_fee',3,'order.py L5-6','#f0c674')+'</div>'
+      +'<div class="rels">'+rel(1,'→',4,'if quantity == 1')+rel(1,'→',5,'otherwise','g')+'</div>'
+      +'<div class="stage-l">03 · Return</div><div class="boxes" style="'+GB+'">'+dbox('return total (if)',4,'order.py L13-14','#6fd38a',0)+dbox('return total',5,'order.py L15','#6fd38a',1)+'</div>'
+      +'<div class="rels"><span class="r2"><span class="g">[4]</span> and <span class="g">[5]</span> return the same value — the branch is redundant</span></div>'
+      +'<div class="smap-foot">STAGE HANDOFFS · [1]→[4] when quantity==1 · [1]→[5] otherwise · both return total · delete lines 13–14</div></div>';
+    return '<div class="smap"><svg class="smap-conns"></svg>'
+      +'<div class="smap-top"><span>CHECKOUT TRACE · quote_shipping REVIEW</span><span class="r">PAGEGUIDE / TERMINAL</span></div>'
+      +'<div class="smap-meta">SYSTEM MAP · 4 components · 4 relationships · 1 bug</div>'
+      +'<div class="chiprow"><span class="lbl">STAGES</span><span class="schip">01 Policy</span><span class="ar">→</span><span class="schip">02 Discount</span><span class="ar">→</span><span class="schip">03 Fee</span></div>'
+      +'<div class="stage-l">01 · Policy</div><div class="boxes" style="'+GB+'">'+dbox('README policy',4,'README.md L3-5','#f0c674')+dbox('quote_shipping',1,'checkout.py L14-17','#c792ea',1)+'</div>'
+      +'<div class="rels">'+rel(1,'→',2,'discounted = subtotal − 10')+'</div>'
+      +'<div class="stage-l">02 · Discount</div><div class="boxes" style="'+GB+'">'+dbox('discounted_subtotal',2,'checkout.py L4-6','#6fb4f2',0)+'</div>'
+      +'<div class="rels"><span class="r2"><span class="a">[1]</span>→<span style="color:#ff7b72;font-weight:700">[3]</span> passes <b style="color:#ff7b72">subtotal</b> — bug, should pass discounted</span></div>'
+      +'<div class="stage-l">03 · Fee</div><div class="boxes" style="'+GB+'">'+dbox('shipping_fee',3,'checkout.py L9-11','#f0a0a0',2)+'</div>'
+      +'<div class="rels"><span class="r2">policy needs <span class="g">$5</span> on the $45 discounted subtotal; the code returns <span style="color:#ff7b72;font-weight:700">$0</span></span></div>'
+      +'<div class="smap-foot">STAGE HANDOFFS · [4] requires discounted ≥ $50 for free shipping · [1]→[3] passes raw subtotal (line 17) · fix: pass discounted</div></div>';
+  }
+  function snapcard(title,url,bodyHTML,kind){return '<figure class="pg-snap '+kind+'"><div class="cap">'+title+'</div>'
+    +'<div class="shot"><div class="bar"><span class="dotrow"><i></i><i></i><i></i></span><span class="u">'+url+'</span><span class="sv">◉ snapshot</span></div>'
+    +'<div class="body">'+bodyHTML+'</div></div>'
+    +'<figcaption>127.0.0.1:8765 · saved '+savedStamp()+'</figcaption></figure>';}
+  function renderLive(t,host){var clicked=t.st.clicked;
+    var o=clicked==='sam'?'Hello, Sam!':clicked==='blank'?'Hello, friend!':null;
+    host.innerHTML='<div class="pg-snaphdr">◉ WEBPAGE SNAPSHOT EVIDENCE · <span class="u">http://127.0.0.1:8765/hello</span> · saved '+savedStamp()+'</div>'
+      +'<div class="pg-live"><div class="pg-browser"><div class="pg-addr"><span class="dotrow"><i></i><i></i><i></i></span><span class="u">http://127.0.0.1:8765/</span></div>'
+      +'<div class="pg-page"><h1>Hello playground</h1><p class="lede">Click a link to capture its result from the running app (<b>after</b> the change).</p>'
+      +'<div class="links"><button class="pg-plink" data-link="sam" aria-pressed="'+(clicked==='sam')+'" type="button">Visit as Sam</button>'
+      +'<button class="pg-plink" data-link="blank" aria-pressed="'+(clicked==='blank')+'" type="button">Visit without a name</button></div>'
+      +'<div class="pg-render"><div class="rlbl">'+(clicked?'GET '+(clicked==='sam'?'/hello?name=Sam':'/hello'):'response')+'</div>'
+      +'<div class="rout">'+(o?(clicked==='blank'?'Hello, <span class="fri">friend</span>!':esc(o)):'<span style="color:#8a96a6">Click a link above</span>')+'</div></div></div></div>'
+      +'<div class="pg-snaps"><div class="sh">SAVED SNAPSHOTS · “Visit without a name”</div>'
+      +'<div class="snaprow">'
+      +snapcard('Before the change','/hello','Hello, !','before')
+      +snapcard('After the change','/hello','Hello, <span class="fri">friend</span>!','after')
+      +'</div></div></div>';
+    host.querySelectorAll('.pg-plink').forEach(function(b){b.addEventListener('click',function(){t.st.clicked=b.getAttribute('data-link');renderLive(t,host);});});
+  }
+
+  function switchWsFile(t,fn){if(!t.ws.files[fn])return;t.st.wsFile=fn;var isMain=(fn===t.ws.mainFile);if(isMain)selIdx=Math.min(selIdx,t.ws.ann.length-1);
+    ws.querySelector('#pgWsFile').textContent=fn;reRenderCode(t);
+    ws.querySelectorAll('.pg-wfile').forEach(function(b){b.setAttribute('aria-current',b.getAttribute('data-wfile')===fn?'true':'false');});
+    requestAnimationFrame(drawConn);
+  }
+  function tool(t,name,btn){
+    if(name==='close'){closeWs();return;}
+    if(name==='closepane'){closePane();return;}
+    if(name==='files'){var fc=ws.querySelector('#pgWsFiles');var show=fc.style.display==='none';fc.style.display=show?'block':'none';if(btn)btn.classList.toggle('on',show);requestAnimationFrame(drawConn);return;}
+    if(name==='diagram'){showDiagram(t);return;}
+    if(name==='note'){showNote(t);return;}
+    if(name==='help'){showHelp();return;}
+    if(name==='live'){showLive(t);return;}
+  }
+  function bindWs(t){
+    ws.querySelector('#pgWsCodeC').addEventListener('scroll',drawConn,{passive:true});
+  }
+  function wsClick(e){var t=T();
+    var tb=e.target.closest('[data-tool]');if(tb){tool(t,tb.getAttribute('data-tool'),tb);return;}
+    var cp=e.target.closest('[data-copyann]');if(cp){copy(t.ws.ann[+cp.getAttribute('data-copyann')].x);return;}
+    var rd=e.target.closest('[data-rdot]');if(rd){selectAnn(t,+rd.getAttribute('data-rdot'));return;}
+    var sb=e.target.closest('.sbox[data-ann]');if(sb){closePane();selectAnn(t,+sb.getAttribute('data-ann'));return;}
+    var an=e.target.closest('.pg-ann');if(an){selectAnn(t,+an.getAttribute('data-i'));return;}
+    var wf=e.target.closest('[data-wfile]');if(wf){switchWsFile(t,wf.getAttribute('data-wfile'));return;}
+    var cl=e.target.closest('.pg-cl[data-n]');if(cl){var n=+cl.getAttribute('data-n');var hit=-1;t.ws.ann.forEach(function(a,i){if(a.lines.indexOf(n)>=0&&hit<0)hit=i;});if(hit>=0)selectAnn(t,hit);return;}
+  }
+  var afterWsReady=function(){};
+  function wsKey(e){if(ws.hidden)return;var t=T();
+    if(e.key==='Escape'||e.key==='q'||e.key==='Q'){if(ws.querySelector('.pg-ws-pane')){closePane();}else{closeWs();}e.preventDefault();return;}
+    if(e.key==='Tab'){e.preventDefault();selectAnn(t,(selIdx+(e.shiftKey?-1:1)+t.ws.ann.length)%t.ws.ann.length);return;}
+    if(e.key>='1'&&e.key<='9'){var i=+e.key-1;if(i<t.ws.ann.length){selectAnn(t,i);e.preventDefault();}return;}
+    var keys={'g':'diagram','t':'files','v':'note','w':'live','?':'help'};var k=e.key.toLowerCase();
+    if(keys[k]){if(k==='w'&&!t.ws.live)return;tool(t,keys[k]);e.preventDefault();return;}
+    if(e.key==='['||e.key===']'){var fs=Object.keys(t.ws.files);var idx=fs.indexOf(t.st.wsFile);idx=(idx+(e.key===']'?1:-1)+fs.length)%fs.length;switchWsFile(t,fs[idx]);e.preventDefault();}
+  }
+
+  /* ---------- understanding + survey ---------- */
+  function buildAfter(){var t=T();
+    if(!t.st.agentRan){after.innerHTML='<div class="wrap"><div class="pg-locked">Run the agent in the terminal above (<span class="k">claude</span>), open the evidence, then come back here to answer.</div></div>';return;}
+    var h='<div class="wrap">';
+    h+='<div class="pg-panel"><div class="clbl"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span>Check your understanding</span></div>'
+      +'<h3 class="cq">'+esc(t.check.q)+'</h3><div class="pg-opts" id="pgOpts" role="radiogroup">'
+      +t.check.opts.map(function(o,i){return '<button class="pg-opt" data-i="'+i+'" role="radio" aria-checked="false" type="button"><span class="mk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span><span>'+o.html+'</span></button>';}).join('')
+      +'</div><div class="pg-feedback" id="pgFeedback" role="status" aria-live="polite"><div class="fb"></div></div></div>';
+    // survey
+    h+='<div class="pg-panel"><div class="clbl"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16M4 12h16M4 19h10"/></svg><span>Your feedback</span></div>'
+      +'<p class="pg-slegend">Rate each feature: <b>1</b> = not at all useful … <b>7</b> = extremely useful.</p><div class="pg-survey">';
+    t.survey.rows.forEach(function(r){
+      if(r.type==='head'){h+='<div class="pg-shead">'+esc(r.label)+'</div>';return;}
+      var v=t.st.survey[r.id];
+      h+='<div class="pg-srow"><div class="pg-slabel">'+esc(r.label)+'</div><div class="pg-scale" data-q="'+r.id+'">';
+      for(var n=1;n<=7;n++)h+='<button class="pg-sbtn'+(v==n?' on':'')+'" data-v="'+n+'" type="button">'+n+'</button>';
+      h+='<button class="pg-sbtn skip'+(v==='na'?' on':'')+'" data-v="na" type="button">Didn’t see this</button></div></div>';
+    });
+    var ov=t.st.survey[t.id+'-open']||'';
+    h+='<div class="pg-srow open"><div class="pg-slabel">'+esc(t.survey.open)+'</div><textarea class="pg-open" id="pgOpen" rows="3" placeholder="Type your answer…">'+esc(ov)+'</textarea></div>';
+    h+='<div class="pg-snote">Responses are saved in your browser only — nothing is uploaded.</div></div></div>';
+    after.innerHTML=h;
+    if(t.st.done)markCorrect(t);
+  }
+  function feedback(kind,html){var fb=after.querySelector('#pgFeedback');if(!fb)return;fb.classList.remove('ok','bad');fb.classList.add('show',kind);
+    fb.querySelector('.fb').innerHTML='<span class="fi">'+(kind==='ok'?'✓':'!')+'</span><div>'+html+'</div>';}
+  function markCorrect(t){var idx=-1;t.check.opts.forEach(function(o,i){if(o.correct)idx=i;});var b=after.querySelector('.pg-opt[data-i="'+idx+'"]');if(b){b.classList.add('correct');b.setAttribute('aria-checked','true');}feedback('ok',t.check.ok);}
+
+  after.addEventListener('click',function(e){var t=T();
+    var opt=e.target.closest('.pg-opt');if(opt){var i=+opt.getAttribute('data-i'),o=t.check.opts[i];
+      after.querySelectorAll('.pg-opt').forEach(function(x){x.classList.remove('correct','wrong');x.setAttribute('aria-checked','false');});
+      opt.setAttribute('aria-checked','true');
+      if(o.correct){opt.classList.add('correct');t.st.done=true;feedback('ok',t.check.ok);var tb=document.querySelector('.pg-ttab[data-task="'+t.id+'"]');if(tb)tb.classList.add('done');if(typeof showToast==='function')showToast('Task complete');}
+      else{opt.classList.add('wrong');feedback('bad',t.check.bad);}return;}
+    var sb=e.target.closest('.pg-sbtn');if(sb){var scale=sb.parentNode,q=scale.getAttribute('data-q');var val=sb.getAttribute('data-v');
+      t.st.survey[q]=(val==='na'?'na':+val);saveSurvey(t);
+      scale.querySelectorAll('.pg-sbtn').forEach(function(x){x.classList.toggle('on',x===sb);});return;}
+  });
+  after.addEventListener('input',function(e){var t=T();if(e.target.id==='pgOpen'){t.st.survey[t.id+'-open']=e.target.value;saveSurvey(t);}});
+
+  /* ---------- task switching ---------- */
+  function rebindTerm(){termOut.querySelectorAll('.pg-evlink').forEach(function(l){l.addEventListener('click',function(){openWs();});});}
+  function switchTask(k){
+    if(cur!==k&&TASKS[cur])TASKS[cur].st.termHTML=termOut.innerHTML;
+    cur=k;selIdx=0;
+    document.querySelectorAll('.pg-ttab').forEach(function(tb){tb.setAttribute('aria-selected',tb.getAttribute('data-task')===k?'true':'false');});
+    var t=T();
+    if(t.st.termHTML!=null){termOut.innerHTML=t.st.termHTML;rebindTerm();}else{printIntro(t);}
+    input.value=(t.st.agentMode?shortOf(t):'');
+    setPs1();updateSuggests();buildAfter();
+    if(!ws.hidden)closeWs();scroll();
+  }
+
+  /* ---------- wiring ---------- */
+  input.addEventListener('keydown',function(e){var t=T();
+    if(e.key==='Enter'){var v=input.value;input.value='';if(t.st.agentMode)agentSubmit(v);else execute(v);return;}
+    if(e.key==='ArrowUp'){if(t.st.agentMode)return;if(t.st.hi>0){t.st.hi--;input.value=t.st.hist[t.st.hi]||'';}e.preventDefault();return;}
+    if(e.key==='ArrowDown'){if(t.st.agentMode)return;if(t.st.hi<t.st.hist.length){t.st.hi++;input.value=t.st.hist[t.st.hi]||'';}e.preventDefault();return;}
+    if(e.key==='Tab'){e.preventDefault();var first=sugEl.querySelector('.pg-sg');if(first)input.value=first.getAttribute('data-cmd')||shortOf(t);return;}
+  });
+  termOut.addEventListener('click',function(e){var c=e.target.closest('.pg-cite');if(!c)return;var a=c.getAttribute('data-ann');openWs(a!=null?+a:0);var tl=c.getAttribute('data-tool');if(tl)setTimeout(function(){tool(T(),tl);},30);});
+  term.addEventListener('click',function(e){if(!e.target.closest('button,a,.pg-cite'))input.focus();});
+  sugEl.addEventListener('click',function(e){var b=e.target.closest('.pg-sg');if(!b)return;var t=T();
+    if(b.hasAttribute('data-aprompt')){agentSubmit(shortOf(t));input.focus();return;}
+    var cmd=b.getAttribute('data-cmd');if(t.st.agentMode)agentSubmit(cmd);else execute(cmd);input.focus();});
+  document.querySelectorAll('.pg-ttab').forEach(function(tb){tb.addEventListener('click',function(){switchTask(tb.getAttribute('data-task'));});});
+  document.getElementById('pgReset').addEventListener('click',function(){var t=T();initState(t);var tb=document.querySelector('.pg-ttab[data-task="'+t.id+'"]');if(tb)tb.classList.remove('done');if(!ws.hidden)closeWs();switchTask(cur);});
+  var fullBtn=document.getElementById('pgFull');
+  if(fullBtn){fullBtn.addEventListener('click',function(){
+    if(document.fullscreenElement){document.exitFullscreen&&document.exitFullscreen();}
+    else if(S.requestFullscreen){S.requestFullscreen().catch(function(){});}
+  });
+  document.addEventListener('fullscreenchange',function(){fullBtn.textContent=document.fullscreenElement?'✕ Exit':'⤢ Fullscreen';});}
+  ws.addEventListener('click',wsClick);
+  document.addEventListener('keydown',wsKey);
+  window.addEventListener('resize',function(){if(ws.hidden)return;drawConn();var dg=ws.querySelector('.pg-ws-diagram');if(dg)drawSmapConns(dg,T());});
+
+  switchTask('c1');
+})();
+</script>
+<script>(function(){try{var p=new URLSearchParams(location.search).get("task");if(p){var b=document.querySelector('.pg-ttab[data-task="'+p+'"]');if(b)b.click();}}catch(e){}})();</script>
+</body></html>

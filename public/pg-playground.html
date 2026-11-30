@@ -581,7 +581,7 @@ a{color:inherit;text-decoration:none}
     document.getElementById('pgAgentStatus').hidden=!active;
     document.getElementById('pgAgentName').textContent=t.st.agentMode==='codex'?'Codex CLI':'Claude Code';
     document.getElementById('pgStatusPath').textContent=pathStr(t);
-    document.getElementById('pgComposerHelp').textContent=t.st.agentMode==='codex'?'Suggestions fill the prompt · Press Enter to send · Shift+Enter for a new line':'Enter to send · Shift+Enter for a new line · No real commands are executed';
+    document.getElementById('pgComposerHelp').textContent=active?'Suggestions fill the prompt · Press Enter to send · Shift+Enter for a new line':'Enter to send · Shift+Enter for a new line · No real commands are executed';
     if(active){ps1.textContent='❯';input.placeholder='Ask '+(t.st.agentMode==='codex'?'Codex':'Claude Code')+' anything…';}
     else{ps1.innerHTML='<span class="dir">'+pathStr(t)+'</span> %';input.placeholder='Type a command, or choose a suggestion below…';}
   }
@@ -1034,8 +1034,9 @@ a{color:inherit;text-decoration:none}
   term.addEventListener('click',function(e){if(!e.target.closest('button,a,.pg-cite'))input.focus();});
   sugEl.addEventListener('click',function(e){var b=e.target.closest('.pg-sg');if(!b)return;var t=T();
     var cmd=b.hasAttribute('data-aprompt')?shortOf(t):b.getAttribute('data-cmd');
-    if(t.st.agentMode==='codex'){input.value=cmd;input.style.height='auto';input.style.height=Math.min(140,Math.max(48,input.scrollHeight))+'px';input.focus();return;}
-    if(t.st.agentMode)agentSubmit(cmd);else execute(cmd);input.focus();});
+    // Suggestions prepare a message; only Enter or Send submits it, for either agent.
+    if(t.st.agentMode){input.value=cmd;input.style.height='auto';input.style.height=Math.min(140,Math.max(48,input.scrollHeight))+'px';input.focus();return;}
+    execute(cmd);input.focus();});
   document.querySelectorAll('.pg-ttab').forEach(function(tb){tb.addEventListener('click',function(){switchTask(tb.getAttribute('data-task'));});});
   document.getElementById('pgReset').addEventListener('click',function(){var t=T();initState(t);var tb=document.querySelector('.pg-ttab[data-task="'+t.id+'"]');if(tb)tb.classList.remove('done');if(!ws.hidden)closeWs();switchTask(cur);});
   var fullBtn=document.getElementById('pgFull');

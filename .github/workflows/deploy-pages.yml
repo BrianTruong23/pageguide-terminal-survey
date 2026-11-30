@@ -36,6 +36,10 @@ jobs:
           test -s dist/examples/greeting-change-explanation.png
           test -s dist/examples/greeting-diagram.png
           test -s dist/examples/greeting-before-after.png
+          test -s dist/examples/shipping-code-highlighting.png
+          test -s dist/examples/shipping-explanation.png
+          test -s dist/examples/order-code-highlighting.png
+          test -s dist/examples/order-explanation.png
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

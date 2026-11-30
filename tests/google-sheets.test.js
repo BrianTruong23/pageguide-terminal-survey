@@ -39,19 +39,21 @@ test('Google script preserves saved answers if mail quota is exhausted',()=>{
 });
 test('Google script adds timing and understanding columns without moving old data',()=>{
   const h=harness();
-  const newColumns=h.rows[0].filter(key=>/^(timing_|understanding_)/.test(key));
+  const newColumns=h.rows[0].filter(key=>/^(timing_|understanding_)/.test(key)||['preferredEnvironment','mostUsefulTask'].includes(key));
   h.rows[0]=h.rows[0].filter(key=>!newColumns.includes(key));
   const oldHeader=[...h.rows[0]];
   const oldJsonColumn=oldHeader.indexOf('Full response JSON');
   const oldRow=oldHeader.map(key=>key==='Submission ID'?'older-submission':key==='Full response JSON'?'old JSON':'old value');
   h.rows.push([...oldRow]);
-  const enriched={...payload,answers:{...payload.answers,timing_total_seconds:125,timing_A_seconds:25,timing_B_seconds:90,timing_C_seconds:10,understanding_total_correct:4,understanding_0_0_choice:'greeting'}};
+  const enriched={...payload,answers:{...payload.answers,timing_total_seconds:125,timing_A_seconds:25,timing_B_seconds:90,timing_C_seconds:10,understanding_total_correct:4,understanding_0_0_choice:'greeting',preferredEnvironment:'Web interface',mostUsefulTask:'Finding a logic bug'}};
   assert.equal(h.submit(enriched).success,true);
   assert.deepEqual(h.rows[1],oldRow);
   assert.equal(h.rows[0].indexOf('Full response JSON'),oldJsonColumn);
   assert.equal(h.rows[2][h.rows[0].indexOf('timing_total_seconds')],125);
   assert.equal(h.rows[2][h.rows[0].indexOf('understanding_total_correct')],4);
   assert.equal(h.rows[2][h.rows[0].indexOf('understanding_0_0_choice')],'greeting');
+  assert.equal(h.rows[2][h.rows[0].indexOf('preferredEnvironment')],'Web interface');
+  assert.equal(h.rows[2][h.rows[0].indexOf('mostUsefulTask')],'Finding a logic bug');
   assert.equal(JSON.parse(h.rows[2][oldJsonColumn]).answers.timing_total_seconds,125);
 });
 test('Google script rejects malformed submissions',()=>{

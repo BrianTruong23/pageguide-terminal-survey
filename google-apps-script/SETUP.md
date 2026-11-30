@@ -51,6 +51,10 @@ For local testing, copy `.env.example` to `.env.local`, set `VITE_GOOGLE_SCRIPT_
 
 One browser profile retains the same participant ID, even after refresh. For a shared interview device, export any needed answers and clear this site’s local storage **between participants** (or use separate private sessions). Retrying the same submission does not add duplicate rows. Editing and finishing the study again creates a new submission row with the same participant ID.
 
+## Final reflection columns
+
+The final screen asks two single-choice questions: preferred environment (`preferredEnvironment`) and most useful task (`mostUsefulTask`). The older `trust`, `fit`, `improve`, and `extra` columns remain for historical responses but are no longer asked. Update your Apps Script to the latest `Code.gs` and deploy a new version of the existing deployment to add the two new columns automatically. Until that update, the new answers still appear in Full response JSON and email.
+
 ## Timing and understanding-check columns
 
 The website records elapsed wall-clock seconds for the whole study, sections A/B/C, and each scenario (including its feedback screen). Time starts when the study opens, survives refreshes, includes idle/background time, and freezes at the first completion. Revisiting a section before completion adds to that section’s time. Existing in-progress sessions start timing when they first load the timer-enabled version; earlier time cannot be recovered.

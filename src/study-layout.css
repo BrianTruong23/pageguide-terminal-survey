@@ -1,4 +1,15 @@
 /* Roomier, choice-first study layout. */
+.final-options{display:grid;gap:12px;margin-top:18px}
+.final-options.environment-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+.final-option{display:flex;align-items:flex-start;gap:13px;padding:18px 20px;border:1px solid #e0e5ec;border-radius:7px;background:#fff;cursor:pointer;line-height:1.7}
+.final-option:hover{border-color:#e8b897;background:#fffcf8}
+.final-option:focus-within{outline:2px solid #edbc98;outline-offset:2px}
+.final-option input{width:17px;height:17px;flex-shrink:0;margin:4px 0 0;accent-color:#db8b50;box-shadow:none}
+.final-option strong{font-size:14px;font-weight:500;display:block}
+.final-option small{display:block;font-size:12px;color:#98a1ae;margin-top:5px}
+@media(max-width:850px){.final-options.environment-options{grid-template-columns:1fr}}
+@media(max-width:620px){.final-option{padding:15px 13px;gap:11px}.final-option strong{font-size:13px}.final-option small{font-size:11px}}
+
 .captured-evidence{margin:20px 0 22px;padding:16px;background:#f8f9fb;border:1px solid #e4e8ee;border-radius:7px}
 .captured-evidence img{display:block;max-width:100%;height:auto;border-radius:4px;border:1px solid #202731}
 .capture-understand-code img,.capture-accept-code img,.capture-shipping-explanation img,.capture-order-explanation img{width:340px}

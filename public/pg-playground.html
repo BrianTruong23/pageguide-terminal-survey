@@ -241,7 +241,7 @@ a{color:inherit;text-decoration:none}
 .pg-ann .copy:hover{opacity:1}
 .pg-ws-foot{border-top:1px solid var(--term-line);padding:6px 14px;font-size:11px;color:var(--term-dim)}.pg-ws-foot b{color:var(--term-fg)}
 .pg-ws-pane{position:absolute;inset:0;background:var(--term-bg);z-index:6;overflow:auto;padding:26px}
-@media(max-width:820px){.pg-ws-body{flex-direction:column}.pg-ws-anncol{width:auto;border-left:0;border-top:1px solid var(--term-line);flex-direction:row;overflow-x:auto}.pg-ann{min-width:230px}.pg-ws-conn{display:none}.pg-ws-filecol{width:auto;border-right:0;border-bottom:1px solid var(--term-line);display:flex!important;gap:4px}}
+@media(max-width:820px){.pg-ws-body{flex-direction:column}.pg-ws-anncol{width:auto;border-left:0;border-top:1px solid var(--term-line);flex-direction:row;overflow-x:auto}.pg-ann{min-width:230px}.pg-ws-conn{display:none}.pg-ws-filecol{width:auto;border-right:0;border-bottom:1px solid var(--term-line);display:flex;gap:4px}}
 
 /* live preview inside ws (and diagram) */
 .pg-live{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
@@ -336,6 +336,18 @@ a{color:inherit;text-decoration:none}
 @media(max-width:620px){.pg-step-actions{margin-left:5px}.pg-guidance-tip{font-size:10px;padding:9px 12px}}
 .pg-input[readonly]{caret-color:transparent;cursor:default}
 .pg-send:disabled,.pg-sg:disabled{opacity:.45;cursor:wait}
+/* Breathing room between source, connector gutter, and explanation cards. */
+.pg-ws-code{min-width:0;margin-right:56px;padding-top:22px}
+.pg-cl{line-height:1.85}.pg-cl .g{min-height:1.85em}
+.pg-ws-anncol{width:340px;border-left:0;padding:22px 20px 32px;gap:26px}
+.pg-ws-anncol .h{font-size:10px;letter-spacing:.14em;margin-bottom:1px;color:#718194}
+.pg-ann{flex-shrink:0;border-radius:6px;background:#111822}
+.pg-ann .at{padding:17px 18px 11px;line-height:1.7;align-items:flex-start;font-size:11.5px}
+.pg-ann .at .num{margin-top:2px}
+.pg-ann .ax{padding:0 18px 20px;line-height:1.85;font-size:12px}
+.pg-ann .copy{padding:8px;font-size:10px}
+@media(max-width:1100px) and (min-width:821px){.pg-ws-code{margin-right:36px}.pg-ws-anncol{width:320px;padding-left:18px;padding-right:18px}}
+@media(max-width:820px){.pg-ws-rail{width:auto;flex-direction:row;align-items:center;gap:16px;padding:8px 14px;border-right:0;border-bottom:1px solid var(--term-line);height:40px;min-height:40px}.pg-ws-filecol{padding:8px 12px;max-height:64px;overflow:auto}.pg-ws-filecol .pg-wfile{display:inline-block;width:auto;font-size:11px}.pg-ws-code{margin-right:0;min-height:140px;padding-top:16px}.pg-ws-anncol{width:auto;max-height:45%;margin-top:22px;padding:18px 16px 22px;border-top:1px solid var(--term-line);gap:22px}.pg-ws-anncol>.h{display:none}.pg-ann{flex:0 0 280px;min-width:280px}.pg-ann .at{padding:14px 15px 9px}.pg-ann .ax{padding:0 15px 17px;font-size:11.5px}}
 /* Syntax colors remain legible over evidence highlight bands. */
 .tok-keyword{color:#c99bf5}.tok-string{color:#9fc98c}.tok-number{color:#e6b680}.tok-function{color:#e6ce86}.tok-type{color:#70d1c0}.tok-builtin{color:#8dbde9}.tok-self{color:#e6a17f}.tok-literal{color:#e6a17f}.tok-operator{color:#d0a3dd}.tok-comment{color:#7f8d9c;font-style:italic}.tok-interpolation{color:#80cbe0}
 /* Source-linked terminal architecture map. */
@@ -642,7 +654,7 @@ a{color:inherit;text-decoration:none}
     input.setAttribute('aria-describedby','pgComposerHelp');
     input.placeholder=guided?'Choose the suggested prompt below, then press Enter…':active?'Ask '+(t.st.agentMode==='codex'?'Codex':'Claude Code')+' a follow-up question…':'Type a command, or choose a suggestion below…';
     document.getElementById('pgSend').disabled=!!t.st.busy;updateGuidance(t);
-    document.getElementById('pgComposerHelp').textContent=t.st.busy?'Agent is responding…':guided?'Guided step · Only the suggested prompt can be sent · Select it, then press Enter':active?'Follow-up questions unlocked · Enter to send · Shift+Enter for a new line':'Enter to send · No real commands are executed';
+    document.getElementById('pgComposerHelp').textContent=t.st.busy?'Agent is responding…':guided?'Guided step · Only the suggested prompt can be sent · Select it, then press Enter':active?'Follow-up questions unlocked · Enter to send · Shift+Enter for a new line':'Suggestions fill the command box · Press Enter to run · No real commands are executed';
   }
   function scroll(){term.scrollTop=term.scrollHeight;}
   function out(html,cls){var d=document.createElement('div');d.className='ln'+(cls?' '+cls:'');d.innerHTML=html;termOut.appendChild(d);scroll();return d;}
@@ -857,7 +869,7 @@ a{color:inherit;text-decoration:none}
     ws.hidden=false;ws.innerHTML=wsHTML(t);document.body.style.overflow='hidden';
     ws.querySelector('#pgWsFiles').innerHTML=fileList(t);updateRail(t);
     bindWs(t);afterWsReady(t);
-    requestAnimationFrame(function(){drawConn();scrollToAnn(t,true);updateRev(t);});
+    requestAnimationFrame(function(){scrollToAnn(t,true);revealAnnotation(selIdx);drawConn();updateRev(t);});
     ws.focus();t.st.evidenceTurn=Math.max(t.st.evidenceTurn,t.st.turn);updateGuidance(t);
     if(t.st.turn>0)notifySurvey(t,t.id==='c3'?Math.min(t.st.turn-1,1):0);
   }
@@ -866,9 +878,10 @@ a{color:inherit;text-decoration:none}
   function reRenderCode(t){var c=ws.querySelector('#pgWsCode');if(c)c.innerHTML=renderWsCode(t);}
   function scrollToAnn(t,instant){var a=t.ws.ann[selIdx];if(!a)return;var el=ws.querySelector('.pg-cl[data-n="'+a.focus+'"]');var cc=ws.querySelector('#pgWsCodeC');
     if(el&&cc){var top=el.offsetTop-cc.clientHeight/2+el.offsetHeight/2;cc.scrollTo({top:Math.max(0,top),behavior:(instant||reduce)?'auto':'smooth'});}}
+  function revealAnnotation(index){var column=ws.querySelector('.pg-ws-anncol'),card=ws.querySelector('.pg-ann[data-i="'+index+'"]');if(!column||!card)return;var box=column.getBoundingClientRect(),rect=card.getBoundingClientRect();if(rect.top<box.top+16)column.scrollTop+=rect.top-box.top-16;else if(rect.bottom>box.bottom-16)column.scrollTop+=rect.bottom-box.bottom+16;if(rect.left<box.left+12)column.scrollLeft+=rect.left-box.left-12;else if(rect.right>box.right-12)column.scrollLeft+=rect.right-box.right+12;}
   function selectAnn(t,i){if(i<0||i>=t.ws.ann.length)return;selIdx=i;t.st.reviewed[i]=true;
     ws.querySelectorAll('.pg-ann').forEach(function(c){c.classList.toggle('on',+c.getAttribute('data-i')===i);});
-    reRenderCode(t);updateRev(t);scrollToAnn(t);requestAnimationFrame(drawConn);
+    reRenderCode(t);updateRev(t);scrollToAnn(t);revealAnnotation(i);requestAnimationFrame(drawConn);
   }
   function drawConn(){var t=T();var svg=ws.querySelector('.pg-ws-conn');var body=ws.querySelector('#pgWsBody');if(!svg||!body)return;
     var br=body.getBoundingClientRect();svg.setAttribute('width',br.width);svg.setAttribute('height',br.height);svg.setAttribute('viewBox','0 0 '+br.width+' '+br.height);
@@ -878,7 +891,8 @@ a{color:inherit;text-decoration:none}
       if(lr.bottom<br.top+6||lr.top>br.bottom-6)return;
       var code=ws.querySelector('#pgWsCode');var cx=code?code.getBoundingClientRect().right-br.left:lr.right-br.left;
       var x1=Math.min(cx,lr.right-br.left),y1=lr.top-br.top+lr.height/2;
-      var x2=cr.left-br.left,y2=cr.top-br.top+22;var sel=(i===selIdx);var op=sel?1:0.42,sw=sel?1.8:1.1;
+      var title=card.querySelector('.at').getBoundingClientRect();
+      var x2=cr.left-br.left,y2=title.top-br.top+title.height/2;var sel=(i===selIdx);var op=sel?1:0.42,sw=sel?1.8:1.1;
       var midX=x1+10+(x2-x1-10)*(0.34+i*0.14);
       p+='<path d="M'+x1+' '+y1+' H'+midX+' V'+y2+' H'+x2+'" stroke="'+ANNC[i]+'" style="opacity:'+op+';stroke-width:'+sw+'"/>';
       p+='<rect x="'+(x1-2)+'" y="'+(y1-2)+'" width="4" height="4" fill="'+ANNC[i]+'" style="opacity:'+op+'"/>';
@@ -1008,6 +1022,7 @@ a{color:inherit;text-decoration:none}
   }
   function bindWs(t){
     ws.querySelector('#pgWsCodeC').addEventListener('scroll',drawConn,{passive:true});
+    ws.querySelector('.pg-ws-anncol').addEventListener('scroll',drawConn,{passive:true});
   }
   function wsClick(e){var t=T();
     var tb=e.target.closest('[data-tool]');if(tb){tool(t,tb.getAttribute('data-tool'),tb);return;}
@@ -1099,9 +1114,9 @@ a{color:inherit;text-decoration:none}
   term.addEventListener('click',function(e){if(!e.target.closest('button,a,.pg-cite'))input.focus();});
   sugEl.addEventListener('click',function(e){var b=e.target.closest('.pg-sg');if(!b)return;var t=T();
     var cmd=b.hasAttribute('data-aprompt')?shortOf(t):b.getAttribute('data-cmd');
-    // Suggestions prepare a message; only Enter or Send submits it, for either agent.
-    if(t.st.agentMode){input.value=cmd;input.style.height='auto';input.style.height=Math.min(140,Math.max(48,input.scrollHeight))+'px';input.focus();return;}
-    execute(cmd);input.focus();});
+    // Every suggestion, including shell commands, only fills the composer.
+    // Executing a command or sending a prompt always requires Enter or Send.
+    preparePrompt(cmd);});
   document.querySelectorAll('.pg-ttab').forEach(function(tb){tb.addEventListener('click',function(){switchTask(tb.getAttribute('data-task'));});});
   document.getElementById('pgReset').addEventListener('click',function(){var t=T();runId++;initState(t);var tb=document.querySelector('.pg-ttab[data-task="'+t.id+'"]');if(tb)tb.classList.remove('done');if(!ws.hidden)closeWs();switchTask(cur);});
   var fullBtn=document.getElementById('pgFull');

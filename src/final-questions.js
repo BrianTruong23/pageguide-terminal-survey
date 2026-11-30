@@ -12,6 +12,7 @@ export const finalQuestions = [
   },
   {
     key: 'mostUsefulTask',
+    customKey: 'mostUsefulTaskOther',
     title: 'Which task, if any, did you find PageGuide most useful for?',
     hint: 'Choose the one task where it helped you most.',
     options: [
@@ -20,12 +21,16 @@ export const finalQuestions = [
       { value: 'Spotting unnecessary code' },
       { value: 'None of these' },
       { value: 'I’m not sure' },
+      { value: 'Other', detail: 'Write your own task below' },
     ],
   },
 ];
 
 export function missingFinalQuestions(answers) {
-  return finalQuestions.filter(question => !question.options.some(option => option.value === answers[question.key]));
+  return finalQuestions.filter(question => {
+    if (!question.options.some(option => option.value === answers[question.key])) return true;
+    return Boolean(question.customKey && answers[question.key] === 'Other' && !String(answers[question.customKey] || '').trim());
+  });
 }
 
 export function finalQuestionsComplete(answers) {

@@ -53,7 +53,7 @@ One browser profile retains the same participant ID, even after refresh. For a s
 
 ## Final reflection columns
 
-The final screen asks two single-choice questions: preferred environment (`preferredEnvironment`) and most useful task (`mostUsefulTask`). The older `trust`, `fit`, `improve`, and `extra` columns remain for historical responses but are no longer asked. Update your Apps Script to the latest `Code.gs` and deploy a new version of the existing deployment to add the two new columns automatically. Until that update, the new answers still appear in Full response JSON and email.
+The final screen asks two single-choice questions: preferred environment (`preferredEnvironment`) and most useful task (`mostUsefulTask`). The task question also accepts an Other answer in `mostUsefulTaskOther`; typing a custom task selects Other, and the custom text is required only for that choice. Custom checking-habit options in Part A are saved alongside preset selections in `checkActions`. The older `trust`, `fit`, `improve`, and `extra` columns remain for historical responses but are no longer asked. Update your Apps Script to the latest `Code.gs` and deploy a new version of the existing deployment to add the two new columns automatically. Until that update, the new answers still appear in Full response JSON and email.
 
 ## Timing and understanding-check columns
 

@@ -1,4 +1,27 @@
 /* Roomier, choice-first study layout. */
+.heading-row{margin-bottom:30px}
+.required-mark{color:#cf5d55;font-size:1.05em;font-weight:600;margin-left:5px}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.nav-line{width:100%;padding:0;border:0;background:none;text-align:left;font:inherit;cursor:pointer}
+.nav-copy{display:block;min-width:0}
+.nav-section:not(.active):hover{background:#f7f8fa}
+.nav-line:hover strong{color:#ba713d}
+.sub-nav{margin-top:14px;padding-left:11px}
+.nav-section:not(.active) .sub-nav{border-color:#e4e8ed}
+.sub-nav button{display:flex;align-items:center;gap:8px;width:100%;padding:8px 6px;margin-top:3px;border:0;border-radius:4px;background:none;color:#969eaa;font-size:10px;line-height:1.7;text-align:left}
+.sub-nav button.current{background:#fffaf5;color:#b76a32;font-weight:600}
+.sub-nav button:hover{color:#b76a32;background:#fff8f1}
+.scenario-marker{display:flex;align-items:center;justify-content:center;min-width:17px;font:9px 'JetBrains Mono',monospace}
+.mobile-scenario-nav{display:none}
+.custom-option-input{display:flex;align-items:center;gap:9px;margin-top:8px}
+.custom-option-input input{margin:0;min-width:0}
+.custom-option-input button{border:1px solid #e1bb9e;background:#fff6ed;color:#b77b47;border-radius:5px;padding:11px 13px;white-space:nowrap;font-size:12px}
+.custom-option-input button:hover{background:#ffeedf}.custom-option-input button:disabled{opacity:.45;cursor:default}
+.custom-option-hint{font-size:11px;line-height:1.8;color:#a0a8b2;margin:9px 0 0}
+.custom-final-answer{margin-top:22px;padding-top:2px}.custom-final-answer input{margin-top:0}
+.custom-final-answer input[aria-invalid="true"]{border-color:#df9f78}
+@media(max-width:620px){.heading-row{margin-bottom:24px}.nav-line .nav-copy{display:none}.mobile-scenario-nav{display:flex;order:4;flex-basis:100%;gap:7px;max-width:100%;overflow-x:auto;padding:0 0 4px}.mobile-scenario-nav button{display:flex;gap:6px;align-items:center;flex-shrink:0;background:#fafbfc;border:1px solid #e5e8ed;border-radius:5px;padding:8px 9px;font-size:10px;color:#8b96a3}.mobile-scenario-nav button.current{background:#fff5eb;border-color:#eec7a9;color:#ba713c}.custom-option-input button{font-size:11px;padding:11px 10px}}
+
 .completion-check.is-loading{background:#fff3e8;color:#d58a4f}
 .completion-check.is-failed{background:#fff5e9;color:#bd8c48}
 .submission-spinner{animation:submission-spin 1s linear infinite}

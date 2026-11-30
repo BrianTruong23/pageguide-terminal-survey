@@ -56,7 +56,7 @@ a{color:inherit;text-decoration:none}
 #playground{padding:0}
 #playground .sec-head,#playground .pg-after{display:none!important}
 .pg-shell{max-width:none;margin:0;border:0;border-radius:0;height:100vh;height:100dvh;box-shadow:none}
-.pg-tasktabs,#pgFull{display:none!important}
+.pg-tasktabs{display:none!important}
 .pg-termwrap{flex:1;min-height:0}
 .pg-term{height:auto;flex:1}
 @keyframes rise{to{opacity:1;transform:none}}
@@ -91,7 +91,7 @@ a{color:inherit;text-decoration:none}
 /* ── SIMULATED PLAYGROUND ── */
 #playground{position:relative;z-index:1;padding-top:10px}
 #playground .sec-head{margin-bottom:18px}
-#playground:fullscreen{background:var(--term-bg);padding:14px;display:flex;flex-direction:column;overflow:auto}
+#playground:fullscreen{background:var(--term-bg);padding:0;display:flex;flex-direction:column;overflow:auto}
 #playground:fullscreen .sec-head,#playground:fullscreen .pg-after{display:none}
 #playground:fullscreen .pg-shell{max-width:none;flex:1;min-height:0}
 #playground:fullscreen .pg-termwrap{flex:1;min-height:0}
@@ -420,7 +420,7 @@ a{color:inherit;text-decoration:none}
         </div>
         <div class="pg-topright">
           <button class="pg-tbtn" id="pgReset" type="button"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Reset</button>
-          <button class="pg-tbtn" id="pgFull" type="button">⤢ Fullscreen</button>
+          <button class="pg-tbtn" id="pgFull" type="button" aria-label="Enter fullscreen" aria-pressed="false">⤢ Fullscreen</button>
         </div>
       </div>
       <div class="pg-hints" role="list" aria-label="Scenario steps">
@@ -647,7 +647,7 @@ a{color:inherit;text-decoration:none}
     if(step===1){preparePrompt('claude');assistMessage('claude is ready in the command box. Press Enter to launch it; no task prompt has been sent.');}
     else if(step===2){preparePrompt(shortOf(t));assistMessage('The suggested prompt is ready. Press Enter or Send to run it.');}
     else if(step===3){var needsCode=t.st.evidenceTurn<t.st.turn;if(needsCode){openWs(0);}else if(t.id==='c3'&&!t.st.snapshotsSeen){if(ws.hidden)openWs(0);showLive(t);}else openWs(0);}
-    else{if(window.parent!==window)window.parent.postMessage({type:'pageguide:show-understanding',task:t.id},window.location.origin);assistMessage('The understanding question is below the terminal. No answer has been selected for you.');}
+    else{exitTerminalFullscreen(function(){if(window.parent!==window)window.parent.postMessage({type:'pageguide:show-understanding',task:t.id},window.location.origin);assistMessage('The understanding question is below the terminal. No answer has been selected for you.');});}
   }
   function syncComposer(t){var active=!!t.st.agentMode,guided=active&&t.st.turn<turnList(t).length;
     input.readOnly=!!t.st.busy||guided;
@@ -1119,12 +1119,18 @@ a{color:inherit;text-decoration:none}
     preparePrompt(cmd);});
   document.querySelectorAll('.pg-ttab').forEach(function(tb){tb.addEventListener('click',function(){switchTask(tb.getAttribute('data-task'));});});
   document.getElementById('pgReset').addEventListener('click',function(){var t=T();runId++;initState(t);var tb=document.querySelector('.pg-ttab[data-task="'+t.id+'"]');if(tb)tb.classList.remove('done');if(!ws.hidden)closeWs();switchTask(cur);});
+  function exitTerminalFullscreen(callback){var exit=document.exitFullscreen||document.webkitExitFullscreen;if((document.fullscreenElement||document.webkitFullscreenElement)&&exit){try{var request=exit.call(document);if(request&&request.then){request.then(callback,callback);return;}}catch(error){}}callback();}
   var fullBtn=document.getElementById('pgFull');
   if(fullBtn){fullBtn.addEventListener('click',function(){
-    if(document.fullscreenElement){document.exitFullscreen&&document.exitFullscreen();}
-    else if(S.requestFullscreen){S.requestFullscreen().catch(function(){});}
+    var active=document.fullscreenElement||document.webkitFullscreenElement;
+    var action=active?(document.exitFullscreen||document.webkitExitFullscreen):(S.requestFullscreen||S.webkitRequestFullscreen);
+    if(!action){assistMessage('Your browser does not support fullscreen for this terminal.');return;}
+    try{var result=action.call(active?document:S);if(result&&result.catch)result.catch(function(){assistMessage('Your browser did not allow fullscreen. You can keep using the terminal here.');});}catch(error){assistMessage('Your browser did not allow fullscreen. You can keep using the terminal here.');}
   });
-  document.addEventListener('fullscreenchange',function(){fullBtn.textContent=document.fullscreenElement?'✕ Exit':'⤢ Fullscreen';});}
+  function refreshFullscreenButton(){var active=!!(document.fullscreenElement||document.webkitFullscreenElement);fullBtn.textContent=active?'✕ Exit fullscreen':'⤢ Fullscreen';fullBtn.setAttribute('aria-label',active?'Exit fullscreen':'Enter fullscreen');fullBtn.setAttribute('aria-pressed',String(active));requestAnimationFrame(function(){if(!ws.hidden)drawConn();});}
+  document.addEventListener('fullscreenchange',refreshFullscreenButton);
+  document.addEventListener('webkitfullscreenchange',refreshFullscreenButton);
+  }
   ws.addEventListener('click',wsClick);
   document.addEventListener('keydown',wsKey);
   window.addEventListener('resize',function(){if(ws.hidden)return;drawConn();var dg=ws.querySelector('.pg-ws-diagram');if(dg)drawSmapConns(dg,T());});

@@ -13,7 +13,7 @@ const FIELDS = [
   'observation1-0', 'rating1-highlight', 'rating1-explanation', 'reflection1',
   'observation2-0', 'rating2-highlight', 'rating2-explanation', 'reflection2',
   'trust', 'fit', 'improve', 'extra', // Historical final questions; retained for older records.
-  'preferredEnvironment', 'mostUsefulTask',
+  'preferredEnvironment', 'mostUsefulTask', 'mostUsefulTaskOther',
   'taskOther', 'checkActions', 'checkDuration', 'checkFindings',
   'timing_total_seconds', 'timing_A_seconds', 'timing_B_seconds', 'timing_C_seconds',
   'timing_scenario_1_seconds', 'timing_scenario_2_seconds', 'timing_scenario_3_seconds',

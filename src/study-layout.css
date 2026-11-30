@@ -1,4 +1,25 @@
 /* Roomier, choice-first study layout. */
+.completion-check.is-loading{background:#fff3e8;color:#d58a4f}
+.completion-check.is-failed{background:#fff5e9;color:#bd8c48}
+.submission-spinner{animation:submission-spin 1s linear infinite}
+.submission-loading{max-width:360px;margin:22px auto 25px}
+.submission-progress{height:5px;background:#f0e8de;border-radius:8px;overflow:hidden}
+.submission-progress span{display:block;height:100%;width:38%;background:#e39a61;border-radius:8px;animation:submission-slide 1.3s ease-in-out infinite}
+.submission-loading small{display:block;font-size:11px;line-height:1.8;color:#9aa3af;margin-top:12px}
+.submission-toast{position:fixed;top:22px;right:24px;z-index:160;display:flex;align-items:flex-start;gap:12px;width:365px;max-width:calc(100vw - 32px);padding:17px 16px;border:1px solid #cee0d4;border-radius:10px;background:#fff;box-shadow:0 10px 40px #263d3220;animation:submission-toast-in .2s ease-out}
+.submission-toast .toast-icon{width:31px;height:31px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:#edf5ef;color:#5c976e}
+.submission-toast strong{display:block;font-size:13px;font-weight:600;margin:2px 0 5px;color:#486b53}
+.submission-toast p{font-size:12px;line-height:1.8;margin:0;color:#84948a}
+.submission-toast>button{border:0;background:none;color:#a3aca6;padding:1px;margin-left:auto;display:flex}
+.submission-toast.error{border-color:#edcfaf;box-shadow:0 10px 40px #70522c20}
+.submission-toast.error .toast-icon{background:#fff3e5;color:#bd8849}
+.submission-toast.error strong{color:#9c713c}.submission-toast.error p{color:#9a8a77}
+@keyframes submission-spin{to{transform:rotate(360deg)}}
+@keyframes submission-slide{0%{transform:translateX(-110%)}100%{transform:translateX(370%)}}
+@keyframes submission-toast-in{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:620px){.submission-toast{top:15px;right:16px;padding:15px 13px}.submission-toast strong{font-size:12px}.submission-toast p{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.submission-spinner,.submission-progress span,.submission-toast{animation:none}}
+
 .field-error{font-size:12px;line-height:1.8;color:#b96640;background:#fff8f0;border-left:2px solid #e6ad86;border-radius:3px;padding:8px 12px;margin:12px 0}
 .final-options[aria-invalid="true"]{outline:1px solid #e8c0a3;outline-offset:7px;border-radius:5px}
 .final-completion-note{font-size:11px;color:#8b96a3;line-height:1.8}

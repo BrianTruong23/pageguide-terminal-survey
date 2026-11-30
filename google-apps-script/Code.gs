@@ -24,8 +24,22 @@ const FIELDS = [
   'understanding_total_correct', 'understanding_total_answered'
 ];
 
+const UNDERSTANDING_COLUMNS = [
+  { header: 'Scenario 1 — Understanding question', key: 'understanding_scenario_1_question' },
+  { header: 'Scenario 1 — Selected answer', key: 'understanding_scenario_1_answer' },
+  { header: 'Scenario 1 — Result', key: 'understanding_scenario_1_result' },
+  { header: 'Scenario 2 — Understanding question', key: 'understanding_scenario_2_question' },
+  { header: 'Scenario 2 — Selected answer', key: 'understanding_scenario_2_answer' },
+  { header: 'Scenario 2 — Result', key: 'understanding_scenario_2_result' },
+  { header: 'Scenario 3 — Understanding question', key: 'understanding_scenario_3_question' },
+  { header: 'Scenario 3 — Selected answer', key: 'understanding_scenario_3_answer' },
+  { header: 'Scenario 3 — Result', key: 'understanding_scenario_3_result' },
+  { header: 'Understanding — Score out of 3', key: 'understanding_total_correct' }
+];
+
 function responseHeaders_() {
-  return ['Received at (UTC)', 'Participant ID', 'Submission ID', 'Email status'].concat(FIELDS, ['Full response JSON']);
+  return ['Received at (UTC)', 'Participant ID', 'Submission ID', 'Email status']
+    .concat(FIELDS, UNDERSTANDING_COLUMNS.map(function(column) { return column.header; }), ['Full response JSON']);
 }
 
 function ensureHeaders_(sheet) {
@@ -98,6 +112,7 @@ function doPost(e) {
         'Full response JSON': JSON.stringify(payload)
       };
       FIELDS.forEach(function(key) { record[key] = payload.answers[key]; });
+      UNDERSTANDING_COLUMNS.forEach(function(column) { record[column.header] = payload.answers[column.key]; });
       sheet.appendRow(headers.map(function(header) { return safeCell_(record[header]); }));
       row = sheet.getLastRow();
       SpreadsheetApp.flush(); // Save first, even if sending email fails or a quota is exhausted.

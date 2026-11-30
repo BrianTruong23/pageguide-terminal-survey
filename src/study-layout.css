@@ -1,4 +1,8 @@
 /* Roomier, choice-first study layout. */
+.field-error{font-size:12px;line-height:1.8;color:#b96640;background:#fff8f0;border-left:2px solid #e6ad86;border-radius:3px;padding:8px 12px;margin:12px 0}
+.final-options[aria-invalid="true"]{outline:1px solid #e8c0a3;outline-offset:7px;border-radius:5px}
+.final-completion-note{font-size:11px;color:#8b96a3;line-height:1.8}
+
 .final-options{display:grid;gap:12px;margin-top:18px}
 .final-options.environment-options{grid-template-columns:repeat(2,minmax(0,1fr))}
 .final-option{display:flex;align-items:flex-start;gap:13px;padding:18px 20px;border:1px solid #e0e5ec;border-radius:7px;background:#fff;cursor:pointer;line-height:1.7}

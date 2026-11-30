@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {finalQuestions, finalQuestionsComplete} from '../src/final-questions.js';
+import {finalQuestions, finalQuestionsComplete, missingFinalQuestions} from '../src/final-questions.js';
 
 test('final reflection contains exactly the two replacement questions',()=>{
   assert.deepEqual(finalQuestions.map(q=>q.key),['preferredEnvironment','mostUsefulTask']);
@@ -10,6 +10,8 @@ test('final reflection contains exactly the two replacement questions',()=>{
 test('both current questions are required, not the old free-text questions',()=>{
   assert.equal(finalQuestionsComplete({trust:7,fit:'Old answer',improve:'Old answer'}),false);
   assert.equal(finalQuestionsComplete({preferredEnvironment:'Web interface'}),false);
+  assert.deepEqual(missingFinalQuestions({preferredEnvironment:'Web interface'}).map(q=>q.key),['mostUsefulTask']);
+  assert.equal(missingFinalQuestions({preferredEnvironment:'Web interface',mostUsefulTask:'Finding a logic bug'}).length,0);
   assert.equal(finalQuestionsComplete({preferredEnvironment:'Web interface',mostUsefulTask:'Finding a logic bug'}),true);
   assert.equal(finalQuestionsComplete({preferredEnvironment:'No preference',mostUsefulTask:'None of these'}),true);
 });

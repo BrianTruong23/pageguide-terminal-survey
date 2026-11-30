@@ -24,6 +24,10 @@ export const finalQuestions = [
   },
 ];
 
+export function missingFinalQuestions(answers) {
+  return finalQuestions.filter(question => !question.options.some(option => option.value === answers[question.key]));
+}
+
 export function finalQuestionsComplete(answers) {
-  return finalQuestions.every(question => question.options.some(option => option.value === answers[question.key]));
+  return missingFinalQuestions(answers).length === 0;
 }

@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
+import { understandingScores } from '../src/understanding.js';
 
 const source = readFileSync(new URL('../google-apps-script/Code.gs', import.meta.url), 'utf8');
 const payload = { participantId: 'a5a50dba-c589-4fb8-a023-29235dc9c9d0', submissionId: 'dba20dba-c589-4fb8-a023-29235dc9c9d0', submittedAt: '2026-01-01T00:00:00.000Z', answers: { agents: ['Codex'], trust: 6, fit: '=IMPORTXML("bad")' } };
@@ -39,7 +40,7 @@ test('Google script preserves saved answers if mail quota is exhausted',()=>{
 });
 test('Google script adds timing and understanding columns without moving old data',()=>{
   const h=harness();
-  const newColumns=h.rows[0].filter(key=>/^(timing_|understanding_)/.test(key)||['preferredEnvironment','mostUsefulTask'].includes(key));
+  const newColumns=h.rows[0].filter(key=>/^(timing_|understanding_)/.test(key)||['preferredEnvironment','mostUsefulTask'].includes(key)||/^(Scenario [123] —|Understanding —)/.test(key));
   h.rows[0]=h.rows[0].filter(key=>!newColumns.includes(key));
   const oldHeader=[...h.rows[0]];
   const oldJsonColumn=oldHeader.indexOf('Full response JSON');
@@ -55,6 +56,24 @@ test('Google script adds timing and understanding columns without moving old dat
   assert.equal(h.rows[2][h.rows[0].indexOf('preferredEnvironment')],'Web interface');
   assert.equal(h.rows[2][h.rows[0].indexOf('mostUsefulTask')],'Finding a logic bug');
   assert.equal(JSON.parse(h.rows[2][oldJsonColumn]).answers.timing_total_seconds,125);
+});
+test('Google sheet stores all three understanding checks in clearly named columns',()=>{
+  const h=harness();
+  h.rows[0]=h.rows[0].filter(header=>!/^(Scenario [123] —|Understanding —)/.test(header));
+  const answers={...payload.answers,...understandingScores({understanding_0_2_choice:'fallback',understanding_1_0_choice:'threshold',understanding_2_0_choice:'unsure'})};
+  assert.equal(h.submit({...payload,answers}).success,true);
+  for(let scenario=1;scenario<=3;scenario++){
+    for(const [suffix,key] of [['Understanding question','question'],['Selected answer','answer'],['Result','result']]){
+      const column=h.rows[0].indexOf(`Scenario ${scenario} — ${suffix}`);
+      assert.ok(column>=0);
+      assert.equal(h.rows[1][column],answers[`understanding_scenario_${scenario}_${key}`]);
+    }
+  }
+  assert.equal(h.rows[1][h.rows[0].indexOf('Scenario 1 — Result')],'Correct');
+  assert.equal(h.rows[1][h.rows[0].indexOf('Scenario 2 — Result')],'Incorrect');
+  assert.equal(h.rows[1][h.rows[0].indexOf('Scenario 3 — Result')],'Unsure');
+  assert.equal(h.rows[1][h.rows[0].indexOf('Understanding — Score out of 3')],1);
+  assert.match(h.rows[1][h.rows[0].indexOf('Scenario 1 — Selected answer')],/app.py lines 6–9/);
 });
 test('Google script rejects malformed submissions',()=>{
   const h=harness();assert.equal(h.submit({...payload,participantId:'invalid'}).success,false);

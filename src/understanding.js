@@ -3,11 +3,11 @@
 export const understandingChecks = [
   {
     answerKey: 'understanding_0_2_choice',
-    question: 'Why does the updated greeting show “Hello, friend!” for an unnamed visit while still showing “Hello, Sam!” for Sam?',
+    question: 'What did the agent change?',
     choices: [
-      { id: 'all', text: 'Everyone’s name is changed to “friend”.', reference: 'greeting() · app.py lines 6–9' },
-      { id: 'fallback', text: 'Only a missing name becomes “friend”. Sam keeps his name.', reference: 'greeting() · app.py lines 6–9' },
-      { id: 'link', text: 'The homepage links contain the full greeting text.', reference: 'Homepage links · guide.html lines 12–13' },
+      { id: 'all', text: 'Changed every visitor’s name to “friend”.', reference: 'greeting() · app.py lines 6–9' },
+      { id: 'fallback', text: 'Added a check that changes an empty name to “friend”.', reference: 'greeting() · app.py lines 6–9' },
+      { id: 'link', text: 'Put the greeting text in the homepage links.', reference: 'Homepage links · guide.html lines 12–13' },
       { id: 'unsure', text: 'I’m not sure.' },
     ], correct: 'fallback',
   },
@@ -36,10 +36,15 @@ export const understandingChecks = [
 export function understandingScores(answers) {
   const scores = {};
   let total = 0, answered = 0;
-  understandingChecks.forEach(check => {
+  understandingChecks.forEach((check, index) => {
     const selected = answers[check.answerKey];
+    const choice = check.choices.find(option => option.id === selected);
+    const prefix = `understanding_scenario_${index + 1}`;
+    scores[`${prefix}_question`] = answers[`${prefix}_question`] || check.question;
+    scores[`${prefix}_answer`] = choice ? (answers[`${prefix}_answer`] || choice.text + (choice.reference ? ` (${choice.reference})` : '')) : 'Not answered';
+    scores[`${prefix}_result`] = !choice ? 'Not answered' : selected === 'unsure' ? 'Unsure' : selected === check.correct ? 'Correct' : 'Incorrect';
     // Do not score legacy answers that do not match the current choices.
-    if (!check.choices.some(choice => choice.id === selected)) return;
+    if (!choice) return;
     const correct = selected === check.correct ? 1 : 0;
     scores[check.answerKey.replace('_choice', '_correct')] = correct;
     total += correct;

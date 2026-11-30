@@ -24,9 +24,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: node --test tests/*.test.js
       - run: npm run build -- --base /pageguide-terminal-survey/
         env:
           VITE_GOOGLE_SCRIPT_URL: ${{ vars.VITE_GOOGLE_SCRIPT_URL }}
+      - name: Verify embedded terminal is included
+        run: test -s dist/pg-playground.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

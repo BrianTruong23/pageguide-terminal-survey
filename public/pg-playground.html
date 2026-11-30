@@ -316,6 +316,27 @@ a{color:inherit;text-decoration:none}
 .pg-open:focus{outline:none;border-color:var(--accent)}
 .pg-snote{margin-top:12px;font-size:12px;color:var(--muted)}
 @media(max-width:760px){.pg-tasktabs{order:3;width:100%}.pg-topright{order:2}}
+/* Claude-style composer: output scrolls independently from the pinned input. */
+#playground{padding-top:0}
+.pg-shell{height:100vh;height:100dvh;max-width:none;margin:0;border:0;border-radius:0;box-shadow:none}
+.pg-termwrap{min-height:0;flex:1}
+.pg-term{height:auto;min-height:0;flex:1;padding-bottom:18px}
+.pg-inputline{margin:0 16px;flex-shrink:0;padding:13px 0;border-top:1px solid #62666c;border-bottom:1px solid #62666c;position:relative;gap:11px;align-items:flex-start}
+.pg-input{display:block;resize:none;min-height:48px;max-height:140px;line-height:1.65;padding:0 38px 0 0;border-radius:0;box-sizing:border-box;overflow-y:auto}
+.pg-input::placeholder{color:#737a85}
+.pg-ps1{line-height:1.65;flex-shrink:0;max-width:45%;overflow-wrap:anywhere;white-space:normal}
+.pg-send{position:absolute;right:0;bottom:13px;width:30px;height:30px;background:#262a30;border:1px solid #454a52;border-radius:5px;color:#c8cdd5;font:18px var(--font-mono);cursor:pointer}
+.pg-send:hover{background:#343942;border-color:#9a9da4}.pg-send:focus-visible{outline:1px solid #be906f;outline-offset:3px}.pg-input:focus-visible{outline:none}.pg-inputline:focus-within{border-color:#b5a79c}
+.pg-agent-status{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:8px 16px 10px;font:10px/1.7 var(--font-mono);color:#858c96;flex-wrap:wrap}
+.pg-agent-status[hidden]{display:none!important}.pg-mode{color:#ddc45a}.pg-status-path{margin-left:auto;color:#8e949f;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pg-composer-help{font:10px/1.5 var(--font-mono);color:#737a85;padding:7px 16px 9px;flex-shrink:0}
+.pg-shell.agent-active .pg-ps1{color:#c9ccd2;font-weight:400;font-size:16px;line-height:1.4}
+.pg-shell.agent-active .pg-term{background:#101217}.pg-shell.agent-active .pg-termwrap{background:#101217}
+.pg-shell.agent-active .pg-inputline{border-color:#6b6d72}.pg-shell.agent-active .pg-suggests{background:#15181e;border-top:1px solid #292d35;padding-top:10px}
+.pg-shell.agent-active .pg-sg{border-radius:4px;font-size:11px;color:#b4bbc5;border-color:#30353e}
+.pg-shell.agent-active .pg-sg b{color:#c4cbd4}.pg-shell.agent-active .pg-sg:hover{border-color:#c39170;color:#e7ccb6}
+.pg-shell.agent-active .pg-agentbox{border:0;border-left:2px solid #c99071;background:none;border-radius:0;padding:5px 0 5px 15px}
+@media(max-width:620px){.pg-inputline{margin:0 12px}.pg-input{font-size:13px;min-height:65px}.pg-agent-status{font-size:9px;padding:7px 12px;gap:5px}.pg-status-path{max-width:48%}.pg-composer-help{font-size:9px;padding-left:12px}.pg-ps1{font-size:11px}.pg-suggests{padding:9px 12px}.pg-shell.agent-active .pg-sg{font-size:10px}}
 </style></head><body>
 <!-- ── SIMULATED PLAYGROUND ── -->
   <section class="band" id="playground">
@@ -351,11 +372,14 @@ a{color:inherit;text-decoration:none}
       <div class="pg-termwrap">
         <div class="pg-term" id="pgTerm" tabindex="0">
           <div class="pg-termout" id="pgTermOut"></div>
-          <div class="pg-inputline">
-            <span class="pg-ps1" id="pgPs1"></span>
-            <input class="pg-input" id="pgInput" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Terminal input">
-          </div>
         </div>
+        <div class="pg-inputline">
+          <span class="pg-ps1" id="pgPs1"></span>
+          <textarea class="pg-input" id="pgInput" rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Terminal input" placeholder="Type a command, or choose a suggestion below…"></textarea>
+          <button class="pg-send" id="pgSend" type="button" aria-label="Send message" title="Send message (Enter)">↑</button>
+        </div>
+        <div class="pg-agent-status" id="pgAgentStatus" hidden><span class="pg-mode">⏵⏵ simulation mode</span><span id="pgAgentName">Claude Code</span><span class="pg-status-path" id="pgStatusPath"></span></div>
+        <div class="pg-composer-help">Enter to send <span aria-hidden="true">·</span> Shift+Enter for a new line <span aria-hidden="true">·</span> No real commands are executed</div>
         <div class="pg-suggests" id="pgSuggests"></div>
       </div>
     </div>
@@ -519,7 +543,14 @@ a{color:inherit;text-decoration:none}
 
   /* ---------- terminal ---------- */
   function pathStr(t){return t.st.cwd.join('/');}
-  function setPs1(){var t=T();if(t.st.agentMode){ps1.innerHTML='<span class="pg-aprompt">'+t.st.agentMode+' ❯</span>';}else{ps1.innerHTML='<span class="dir">'+pathStr(t)+'</span> %';}}
+  function setPs1(){var t=T(),active=!!t.st.agentMode;
+    shell.classList.toggle('agent-active',active);
+    document.getElementById('pgAgentStatus').hidden=!active;
+    document.getElementById('pgAgentName').textContent=t.st.agentMode==='codex'?'Codex CLI':'Claude Code';
+    document.getElementById('pgStatusPath').textContent=pathStr(t);
+    if(active){ps1.textContent='❯';input.placeholder='Ask '+(t.st.agentMode==='codex'?'Codex':'Claude Code')+' anything…';}
+    else{ps1.innerHTML='<span class="dir">'+pathStr(t)+'</span> %';input.placeholder='Type a command, or choose a suggestion below…';}
+  }
   function scroll(){term.scrollTop=term.scrollHeight;}
   function out(html,cls){var d=document.createElement('div');d.className='ln'+(cls?' '+cls:'');d.innerHTML=html;termOut.appendChild(d);scroll();return d;}
   function echo(raw){out('<span class="pg-cmd"><span class="ps">'+pathStr(T())+' %</span> <span class="uc">'+esc(raw)+'</span></span>');}
@@ -930,8 +961,11 @@ a{color:inherit;text-decoration:none}
   }
 
   /* ---------- wiring ---------- */
+  function submitInput(){var t=T(),v=input.value;if(!v.trim())return;input.value='';input.style.height='';if(t.st.agentMode)agentSubmit(v);else execute(v);input.focus();}
+  document.getElementById('pgSend').addEventListener('click',submitInput);
+  input.addEventListener('input',function(){input.style.height='auto';input.style.height=Math.min(140,Math.max(48,input.scrollHeight))+'px';});
   input.addEventListener('keydown',function(e){var t=T();
-    if(e.key==='Enter'){var v=input.value;input.value='';if(t.st.agentMode)agentSubmit(v);else execute(v);return;}
+    if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submitInput();return;}
     if(e.key==='ArrowUp'){if(t.st.agentMode)return;if(t.st.hi>0){t.st.hi--;input.value=t.st.hist[t.st.hi]||'';}e.preventDefault();return;}
     if(e.key==='ArrowDown'){if(t.st.agentMode)return;if(t.st.hi<t.st.hist.length){t.st.hi++;input.value=t.st.hist[t.st.hi]||'';}e.preventDefault();return;}
     if(e.key==='Tab'){e.preventDefault();var first=sugEl.querySelector('.pg-sg');if(first)input.value=first.getAttribute('data-cmd')||shortOf(t);return;}

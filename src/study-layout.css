@@ -1,0 +1,44 @@
+/* Roomier, choice-first study layout. */
+.sidebar{width:280px;padding:30px 24px;overflow-y:auto}
+.workspace{margin-left:280px}
+.study-label{margin-top:34px}
+.sidebar-intro{margin-top:21px;padding:19px 0 20px;border-bottom:1px solid #ece9e3}
+.sidebar-intro .mini-label{font-size:9px;color:#a48368;letter-spacing:1.1px}
+.sidebar-intro h3{font-size:23px;line-height:1.45;letter-spacing:-.6px;margin:13px 0 12px}
+.sidebar-intro h3>span{color:#c77b44}
+.sidebar-intro p{font-size:12px;line-height:1.85;color:#828a94;margin:0}
+.sidebar-study-note{display:flex;gap:9px;margin-top:18px;color:#8d97a2;font-size:11px;line-height:1.8}
+.sidebar-study-note svg{flex-shrink:0;margin-top:3px;color:#b79b80}
+.sidebar-study-note strong{display:block;font-weight:500;color:#6f7a88;margin-top:8px}
+.study-nav{margin-top:20px;margin-bottom:15px}
+.nav-line strong{font-size:13px}.nav-line small{font-size:11px;line-height:1.5}
+.sidebar-bottom{padding-top:24px}.private-note{font-size:11px}.help-button{font-size:12px}
+main{max-width:1180px;padding:38px 48px 0}
+h1{font-size:36px}.page-description{font-size:15px;line-height:1.8}
+.content-grid{display:block}.question-card{width:100%}
+.card-title{padding:26px 32px}.card-title h2{font-size:19px}.card-title p{font-size:13px;line-height:1.8}.question-count{font-size:10px}
+.section-icon{height:42px;width:42px}.questions{padding:0 32px}
+.question{gap:20px;padding:30px 0}.question-number{font-size:12px;padding-top:5px}
+.question h3{font-size:17px;line-height:1.6}.hint{font-size:13px;line-height:1.8;margin-bottom:17px}
+.agent-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-top:19px}
+.agent-option{font-size:14px;padding:15px;gap:10px;min-height:52px}.agent-symbol{font-size:21px}.checkbox{width:17px;height:17px}
+.field-label{font-size:13px;margin:20px 0 10px}.optional-inline{font-size:11px;color:#a0a7b1;margin-left:6px}
+textarea,input{font-size:14px;padding:12px 14px;line-height:1.8}
+.task-types{margin-top:24px;padding-top:22px;border-top:1px dashed #e5e8ec}
+.field-heading{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:24px 0 11px}
+.task-types .field-heading{margin-top:0}
+.field-heading h4{font-size:14px;font-weight:500;line-height:1.6;margin:0}
+.optional-tag{font-size:10px;font-weight:400;color:#979fa9;border:1px solid #e7e9ed;border-radius:4px;padding:3px 7px;background:#fafbfc}
+.choice-chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}
+.choice-chip{display:flex;align-items:center;gap:8px;min-height:43px;padding:10px 13px;border:1px solid #e0e5eb;border-radius:6px;background:#fff;color:#697583;font-size:13px;text-align:left}
+.choice-chip:hover{background:#fffbf6;border-color:#e9bc9c}.choice-chip.selected{color:#a45d2d}
+.chip-check{display:grid;place-items:center;height:17px;width:17px;border-radius:50%;background:#f2f4f6;color:#a2aab5;flex-shrink:0;font-size:15px;line-height:1}
+.selected .chip-check{background:#f2d2b8;color:#ac6735}
+.choice-stack{gap:10px}.choice{min-height:52px;font-size:14px;padding:14px 17px;gap:12px}.radio{width:17px;height:17px}
+.environment-grid{gap:12px}.env-option{padding:20px 16px;gap:12px}.env-option strong{font-size:14px}.env-option small{font-size:11px}.env-option .radio{top:21px;right:16px}
+.primary-button{font-size:14px;padding:14px 20px}.back-button{font-size:13px}.no-rush{font-size:11px}.validation{font-size:12px;max-width:300px}
+.ratings-card{max-width:none}.rating-options>button{height:45px;max-width:65px;font-size:14px}.rating-options .not-seen{font-size:12px}.rating-endpoints,.rating-legend{font-size:11px}
+.observation-title h3{font-size:16px}.observation-card label{font-size:14px;line-height:1.8}.scenario-banner strong{font-size:14px}.scenario-banner p{font-size:12px}.step-pill{font-size:10px}
+@media(max-width:1150px){.sidebar{width:245px;padding:26px 20px}.workspace{margin-left:245px}main{padding:30px 32px 0}.sidebar-intro h3{font-size:22px}.nav-line strong{font-size:12px}.nav-line small{font-size:10px}.card-title{padding:24px}.questions{padding:0 24px}.question{gap:15px}.agent-option{font-size:12px;padding:12px}.page-description{font-size:14px}h1{font-size:32px}.question h3{font-size:16px}.choice{font-size:13px}.env-option strong{font-size:12px}.env-option small{font-size:10px}}
+@media(max-width:850px){.sidebar{width:210px;padding:25px 16px}.workspace{margin-left:210px}.sidebar-intro h3{font-size:20px}.sidebar-intro p{font-size:11px}.sidebar-study-note{font-size:10px}.nav-line{gap:8px}.nav-line small{font-size:9px}.sidebar-bottom{padding-top:20px}.private-note{font-size:9px}main{padding:28px 24px 0}.agent-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.field-heading h4{font-size:13px}.environment-grid{grid-template-columns:1fr}.env-option{padding:15px;gap:6px;min-height:60px;padding-left:47px}.env-option>svg{position:absolute;left:15px;top:19px}.env-option .radio{top:24px}.question-count{display:none}.card-title p{font-size:12px}.question h3{font-size:15px}.choice-chip{font-size:12px;padding:9px 11px}.no-rush{font-size:10px;max-width:170px}.primary-button{font-size:12px;padding:13px 15px}.sidebar-intro .mini-label{font-size:8px}.ratings-card .question{padding:25px 0}.rating-options .not-seen{font-size:10px}}
+@media(max-width:620px){.sidebar{position:relative;width:100%;padding:18px 20px;overflow:visible;flex-wrap:wrap;gap:15px}.workspace{margin-left:0}.sidebar-intro{display:block;order:3;flex-basis:100%;padding:15px 0 0;margin:0;border-top:1px solid #eceef1;border-bottom:0}.sidebar-intro .mini-label,.sidebar-study-note,.sidebar-intro h3 br{display:none}.sidebar-intro h3{font-size:17px;margin:0 0 5px}.sidebar-intro h3>span{margin-left:4px}.sidebar-intro p{font-size:12px;line-height:1.8}.study-nav{margin:0}main{padding:25px 20px 0}h1{font-size:29px}.page-description{font-size:13px}.card-title{padding:20px 17px}.card-title h2{font-size:17px}.card-title p{font-size:11px}.section-icon{width:36px;height:36px}.questions{padding:0 17px}.question{gap:10px;padding:25px 0}.question h3{font-size:15px}.question-number{font-size:10px}.hint{font-size:12px}.agent-option{font-size:12px;padding:12px 10px;gap:7px}.checkbox{width:15px;height:15px}.agent-symbol{font-size:19px}.choice-chip{font-size:12px;min-height:42px}.field-heading{gap:7px}.field-heading h4{font-size:13px}.optional-tag{font-size:9px}.choice{font-size:13px;padding:13px 12px}.field-label{font-size:12px}.env-option strong{font-size:13px}.env-option small{font-size:11px}textarea,input{font-size:14px}.no-rush{font-size:9px;max-width:125px}.validation{font-size:11px;max-width:180px}.rating-options>button{height:39px;min-width:23px}.rating-options .not-seen{font-size:11px}.rating-endpoints,.rating-legend{font-size:9px}.observation-title h3{font-size:14px}.observation-card label{font-size:13px}.scenario-banner strong{font-size:11px}.scenario-banner p{font-size:10px}.step-pill{font-size:8px}}

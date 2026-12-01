@@ -19,7 +19,7 @@ function OrientationPicture({active, zoom=1}) {
     <img src={`${import.meta.env.BASE_URL}examples/terminal-orientation.png`} width="1100" height="502" alt="Screenshot of the practice terminal: output is above the command box. The pink arrow points to the selected area." loading="eager"/>
     <svg viewBox="0 0 1100 502" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
       <rect className="orientation-target" x="8" y={active===0?396:52} width="1084" height={active===0?75:336} rx="5"/>
-      <polygon className="orientation-arrow" points={active===0?solidArrow([950,250],[520,434]):solidArrow([940,310],[360,148])}/>
+      <polygon className="orientation-arrow" points={active===0?solidArrow([950,250],[520,434]):solidArrow([900,150],[700,225])}/>
     </svg>
   </div></div>;
 }

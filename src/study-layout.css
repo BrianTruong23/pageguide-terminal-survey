@@ -60,14 +60,42 @@
 
 .final-options{display:grid;gap:12px;margin-top:18px}
 .final-options.environment-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+.final-options.workflow-options{display:flex;flex-wrap:wrap;align-items:stretch}
+.workflow-options>.final-option{flex:1 0 100%}
+.workflow-options>.workflow-choice{flex:1 1 calc(50% - 6px);max-width:calc(50% - 6px)}
 .final-option{display:flex;align-items:flex-start;gap:13px;padding:18px 20px;border:1px solid #e0e5ec;border-radius:7px;background:#fff;cursor:pointer;line-height:1.7}
 .final-option:hover{border-color:#e8b897;background:#fffcf8}
+.final-option.selected{border-color:#d9925e;background:#fff9f3}
 .final-option:focus-within{outline:2px solid #edbc98;outline-offset:2px}
 .final-option input{width:17px;height:17px;flex-shrink:0;margin:4px 0 0;accent-color:#db8b50;box-shadow:none}
+.final-option>span{min-width:0;flex:1}
 .final-option strong{font-size:14px;font-weight:500;display:block}
 .final-option small{display:block;font-size:12px;color:#98a1ae;margin-top:5px}
-@media(max-width:850px){.final-options.environment-options{grid-template-columns:1fr}}
+.workflow-choice{min-width:0;border:1px solid #e0e5ec;border-radius:7px;background:#fff;overflow:hidden}
+.workflow-choice:hover{border-color:#e8b897}
+.workflow-choice.selected{border-color:#d9925e;background:#fff9f3}
+.workflow-choice>.final-option{border:0;border-radius:0;background:transparent}
+.workflow-preview{margin:0 14px 14px;overflow:hidden;border-radius:5px;background:#0f1217;border:1px solid #303944}
+.workflow-preview img{display:block;width:100%;height:230px;object-fit:contain}
+.workflow-preview-caption{display:block;padding:6px 10px;color:#b1bdca;font-size:10px;line-height:1.5;background:#181d25}
+.workflow-preview-open{display:inline-flex;align-items:center;gap:6px;margin:8px 10px;padding:6px 9px;border:1px solid #687786;border-radius:4px;background:#202a34;color:#fff;font-size:11px}
+.workflow-preview-open:hover{background:#334455}
+.workflow-showcase-link{display:inline-flex;align-items:center;gap:5px;margin-top:16px;color:#a86636;font-size:12px;text-decoration:underline;text-underline-offset:3px}
+.workflow-dialog{width:min(1120px,calc(100vw - 32px));max-height:92dvh;padding:0;border:1px solid #53616d;border-radius:10px;background:#10151c;color:#e7edf3;box-shadow:0 24px 80px #0008}
+.workflow-dialog::backdrop{background:#0b111acc;backdrop-filter:blur(3px)}
+.workflow-dialog-header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:13px 17px;background:#1a222c;border-bottom:1px solid #35404b}
+.workflow-dialog-header h2{margin:0;font-size:17px;color:#fff}
+.workflow-dialog-header p{margin:4px 0 0;font-size:11px;color:#abb8c5}
+.workflow-dialog-actions{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.workflow-dialog-actions button{display:grid;place-items:center;padding:7px;border:1px solid #566675;border-radius:5px;background:#26313d;color:#fff}
+.workflow-dialog-actions button:disabled{opacity:.4}
+.workflow-dialog-actions span{min-width:42px;text-align:center;font-size:12px}
+.workflow-dialog-image{max-height:calc(92dvh - 70px);overflow:auto;padding:16px}
+.workflow-dialog-image img{display:block;max-width:none;height:auto;margin:0 auto}
+@media(max-width:850px){.final-options.environment-options{grid-template-columns:1fr}.workflow-options>.workflow-choice{flex-basis:100%;max-width:100%}}
 @media(max-width:620px){.final-option{padding:15px 13px;gap:11px}.final-option strong{font-size:13px}.final-option small{font-size:11px}}
+@media(max-width:620px){.workflow-preview img{height:auto;max-height:240px}}
+@media(max-width:620px){.workflow-dialog-header{padding:10px;gap:8px}.workflow-dialog-header h2{font-size:13px}.workflow-dialog-header p{font-size:9px}.workflow-dialog-actions{gap:4px}.workflow-dialog-actions button{padding:5px}.workflow-dialog-image{padding:8px}}
 
 .captured-evidence{margin:20px 0 22px;padding:16px;background:#f8f9fb;border:1px solid #e4e8ee;border-radius:7px}
 .captured-evidence img{display:block;max-width:100%;height:auto;border-radius:4px;border:1px solid #202731}

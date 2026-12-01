@@ -2,8 +2,8 @@ import React, {useEffect, useRef, useState} from 'react';
 import {ArrowRight, X, ZoomIn, ZoomOut} from 'lucide-react';
 
 const parts = [
-  {name:'Output', description:'Read the agent’s replies and command results here. You can scroll back to inspect earlier lines.'},
   {name:'Command box', description:'Type here, then press Enter or the ↑ Send button. Suggested commands only fill this box—they never run automatically.'},
+  {name:'Terminal', description:'Read the agent’s replies and command results here. You can scroll back to inspect earlier lines.'},
 ];
 
 function solidArrow(from, to) {
@@ -18,8 +18,8 @@ function OrientationPicture({active, zoom=1}) {
   return <div className="terminal-orientation-shot"><div className="terminal-orientation-canvas" style={{width:`${zoom*100}%`}}>
     <img src={`${import.meta.env.BASE_URL}examples/terminal-orientation.png`} width="1100" height="502" alt="Screenshot of the practice terminal: output is above the command box. The pink arrow points to the selected area." loading="eager"/>
     <svg viewBox="0 0 1100 502" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-      <rect className="orientation-target" x="8" y={active===0?52:396} width="1084" height={active===0?336:75} rx="5"/>
-      <polygon className="orientation-arrow" points={active===0?solidArrow([940,310],[360,148]):solidArrow([950,250],[520,434])}/>
+      <rect className="orientation-target" x="8" y={active===0?396:52} width="1084" height={active===0?75:336} rx="5"/>
+      <polygon className="orientation-arrow" points={active===0?solidArrow([950,250],[520,434]):solidArrow([940,310],[360,148])}/>
     </svg>
   </div></div>;
 }
@@ -47,7 +47,7 @@ export default function TerminalOrientation({onStart}) {
   return <section className="terminal-intro" aria-labelledby="terminal-intro-title">
     <div className="terminal-intro-heading"><span className="terminal-intro-kicker">A QUICK VISUAL GUIDE</span><h2 id="terminal-intro-title">Meet your practice terminal.</h2><p>Explore the two highlighted areas, then try the terminal yourself.</p></div>
     <figure className="terminal-orientation-figure">
-      <figcaption className="terminal-intro-guide"><PartTabs active={active} onChange={setActive}/><p role="status">{parts[active].description}</p><div className="terminal-intro-actions"><button type="button" className="terminal-intro-enlarge" onClick={()=>setEnlarged(true)}><ZoomIn size={18}/> View larger</button>{active===1&&<button type="button" className="terminal-intro-back" onClick={()=>setActive(0)}>Back</button>}<button type="button" className="primary-button" onClick={active===0?()=>setActive(1):onStart}>{active===0?'Next: Command box':'Try the terminal'} <ArrowRight size={18}/></button></div></figcaption>
+      <figcaption className="terminal-intro-guide"><PartTabs active={active} onChange={setActive}/><p role="status">{parts[active].description}</p><div className="terminal-intro-actions"><button type="button" className="terminal-intro-enlarge" onClick={()=>setEnlarged(true)}><ZoomIn size={18}/> View larger</button>{active===1&&<button type="button" className="terminal-intro-back" onClick={()=>setActive(0)}>Back</button>}<button type="button" className="primary-button" onClick={active===0?()=>setActive(1):onStart}>{active===0?'Next: Terminal':'Try the terminal'} <ArrowRight size={18}/></button></div></figcaption>
       <OrientationPicture active={active}/>
     </figure>
     {enlarged&&<EnlargedOrientation active={active} onChange={setActive} onClose={()=>setEnlarged(false)}/>}

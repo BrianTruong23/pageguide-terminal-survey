@@ -404,6 +404,44 @@ a{color:inherit;text-decoration:none}
 .pg-shell.agent-active .pg-sg b{color:#c4cbd4}.pg-shell.agent-active .pg-sg:hover{border-color:#c39170;color:#e7ccb6}
 .pg-shell.agent-active .pg-agentbox{border:0;border-left:2px solid #c99071;background:none;border-radius:0;padding:5px 0 5px 15px}
 @media(max-width:620px){.pg-inputline{margin:0 12px}.pg-input{font-size:13px;min-height:65px}.pg-agent-status{font-size:9px;padding:7px 12px;gap:5px}.pg-status-path{max-width:48%}.pg-composer-help{font-size:9px;padding-left:12px}.pg-ps1{font-size:11px}.pg-suggests{padding:9px 12px}.pg-shell.agent-active .pg-sg{font-size:10px}}
+
+/* Study instructions and shortcuts live on light surfaces outside the terminal. */
+body{background:#eef3f9}
+#playground,#playground:fullscreen{height:100vh;height:100dvh;display:flex;flex-direction:column;gap:8px;padding:0;background:#eef3f9;overflow:hidden}
+.pg-prompt-panel{flex:none;max-height:32%;overflow:auto;background:#fff5e9;border-bottom:1px solid #e6c9aa;color:#354356}
+.pg-hints{background:transparent;border:0;padding:10px 14px;gap:6px 10px}
+.pg-hints .hstep{font-size:12px;line-height:1.5;color:#506176;padding:5px 8px}
+.pg-hints .hstep b{background:#d9e2eb;color:#32465b}
+.pg-hints .hstep code{background:#e7ecf1;color:#354252}
+.pg-hints .hcite{color:#805099}
+.pg-hints .hsep{color:#91a1b1}
+.pg-hints .hstep.is-current{background:linear-gradient(120deg,#ffe8c9,#ffd9a0);border-color:#d98536;color:#462711;font-weight:700;box-shadow:0 0 0 2px #e99b4b35,0 0 18px #e99b4b30;animation:guided-step-glow 2.6s ease-in-out infinite}
+.pg-hints .hstep.is-current b{background:#c76a22;color:#fff;font-weight:800;box-shadow:0 0 0 3px #ffffff65}
+@keyframes guided-step-glow{0%,100%{box-shadow:0 0 0 2px #e99b4b35,0 0 12px #e99b4b25}50%{box-shadow:0 0 0 4px #e99b4b50,0 0 25px #e99b4b65}}
+@media(prefers-reduced-motion:reduce){.pg-hints .hstep.is-current{animation:none;box-shadow:0 0 0 2px #e99b4b40,0 0 14px #e99b4b35}}
+.pg-hints .hstep.is-complete{color:#315a45}
+.pg-hints .hstep.is-complete b{background:#d5ebdd;color:#286443}
+.pg-step-actions button{background:#fff;border-color:#c99464;color:#754422}
+.pg-step-actions button[data-assist="show"]{background:#d78040;border-color:#b3652d;color:#fff}
+.pg-step-actions button:hover{border-color:#9d5626;color:#753c17}
+.pg-guidance-tip{background:#fff9ef;border-top:1px solid #edcfac;border-bottom:0;color:#624c30;font-size:11px}
+.pg-shell{flex:1 1 auto;min-height:0;height:auto;width:100%}
+.pg-shortcuts{flex:none;max-height:30%;overflow:auto;background:#e6f1fc;border-top:1px solid #b8cee4;color:#23415b}
+.pg-shortcuts .pg-suggests{padding:10px 14px;border:0;background:transparent}
+.pg-shortcuts .sg-lbl{font-size:12px;font-weight:700;color:#345f88}
+.pg-shortcuts .pg-sg{background:#fff;border:1px solid #9ebbd8;color:#244564;font-size:12px;font-weight:600}
+.pg-shortcuts .pg-sg b{color:#985026}
+.pg-shortcuts .pg-sg:hover{background:#d6eafc;border-color:#467eae;color:#183d61}
+.pg-shortcuts .pg-sg:focus-visible{outline:2px solid #356fa6;outline-offset:2px}
+@media(max-width:620px){
+  .pg-prompt-panel{max-height:39%}
+  .pg-hints{padding:7px 9px;gap:3px}
+  .pg-hints .hstep{font-size:11px;padding:3px 5px}
+  .pg-shortcuts{max-height:28%}
+  .pg-shortcuts .pg-suggests{padding:8px 10px;gap:5px}
+  .pg-shortcuts .pg-sg{font-size:11px;padding:5px 8px}
+  .pg-topbar{gap:5px;padding:7px 10px}.pg-topright{gap:3px}.pg-topright .pg-tbtn{padding:4px 6px;font-size:10px}
+}
 </style></head><body>
 <!-- ── SIMULATED PLAYGROUND ── -->
   <section class="band" id="playground">
@@ -411,6 +449,19 @@ a{color:inherit;text-decoration:none}
       <span class="eyebrow">Simulated playground</span>
       <h2>Don't take the agent's word — <span class="ital">check it in the terminal.</span></h2>
       <p>A real-feeling terminal, right in your browser. Launch a <b>claude</b> or <b>codex</b> agent, let it work in a sandboxed repo (<code>ls</code>, <code>cd</code>, <code>cat</code> all work), then hover and click the evidence to inspect the exact lines. No account, no install.</p>
+    </div>
+
+    <div class="pg-prompt-panel">
+      <div class="pg-hints" role="list" aria-label="Scenario steps">
+        <span class="hstep" role="listitem" data-flow-step="1"><b>1</b> Start the agent — type <code>claude</code> or <code>codex</code></span>
+        <span class="hsep">→</span>
+        <span class="hstep" role="listitem" data-flow-step="2"><b>2</b> Send the suggested <code>$pg</code> prompts first; follow-ups unlock afterward</span>
+        <span class="hsep">→</span>
+        <span class="hstep" role="listitem" data-flow-step="3"><b>3</b> Click a <span class="hcite">citation link</span> to open the evidence</span>
+        <span class="hsep">→</span>
+        <span class="hstep" role="listitem" data-flow-step="4"><b>4</b> Explore, then answer the questions below</span>
+      </div>
+      <div id="pgGuidanceTip" class="pg-guidance-tip" role="status" hidden></div>
     </div>
 
     <div class="pg-shell" id="pgShell">
@@ -427,16 +478,6 @@ a{color:inherit;text-decoration:none}
           <button class="pg-tbtn" id="pgFull" type="button" aria-label="Enter fullscreen" aria-pressed="false">⤢ Fullscreen</button>
         </div>
       </div>
-      <div class="pg-hints" role="list" aria-label="Scenario steps">
-        <span class="hstep" role="listitem" data-flow-step="1"><b>1</b> Start the agent — type <code>claude</code> or <code>codex</code></span>
-        <span class="hsep">→</span>
-        <span class="hstep" role="listitem" data-flow-step="2"><b>2</b> Send the suggested <code>$pg</code> prompts first; follow-ups unlock afterward</span>
-        <span class="hsep">→</span>
-        <span class="hstep" role="listitem" data-flow-step="3"><b>3</b> Click a <span class="hcite">citation link</span> to open the evidence</span>
-        <span class="hsep">→</span>
-        <span class="hstep" role="listitem" data-flow-step="4"><b>4</b> Explore, then answer the questions below</span>
-      </div>
-      <div id="pgGuidanceTip" class="pg-guidance-tip" role="status" hidden></div>
       <div class="pg-termwrap">
         <div class="pg-term" id="pgTerm" tabindex="0">
           <div class="pg-termout" id="pgTermOut"></div>
@@ -448,9 +489,9 @@ a{color:inherit;text-decoration:none}
         </div>
         <div class="pg-agent-status" id="pgAgentStatus" hidden><span class="pg-mode">⏵⏵ simulation mode</span><span id="pgAgentName">Claude Code</span><span class="pg-status-path" id="pgStatusPath"></span></div>
         <div class="pg-composer-help" id="pgComposerHelp">Enter to send <span aria-hidden="true">·</span> Shift+Enter for a new line <span aria-hidden="true">·</span> No real commands are executed</div>
-        <div class="pg-suggests" id="pgSuggests"></div>
       </div>
     </div>
+    <div class="pg-shortcuts"><div class="pg-suggests" id="pgSuggests"></div></div>
 
     <div class="pg-ws" id="pgWs" tabindex="-1" hidden></div>
 

@@ -31,6 +31,7 @@ jobs:
       - name: Verify terminal and evidence assets are included
         run: |
           test -s dist/pg-playground.html
+          test -s dist/examples/terminal-orientation.png
           test -s dist/syntax-highlight.js
           test -s dist/terminal-input.js
           test -s dist/examples/greeting-explanation.png

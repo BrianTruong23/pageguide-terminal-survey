@@ -38,6 +38,14 @@ test('Google script preserves saved answers if mail quota is exhausted',()=>{
   const h=harness({mailFails:true});assert.deepEqual(h.submit(),{success:true,saved:true,emailSent:false});
   assert.equal(h.rows.length,2);assert.match(h.rows[1][3],/Not sent/);
 });
+test('Google script stores multiple final selections and custom tasks',()=>{
+  const h=harness();const answers={...payload.answers,preferredEnvironment:['IDE / coding tool','Web interface'],mostUsefulTask:['Finding a logic bug','Spotting unnecessary code'],mostUsefulTaskOther:['Review changes','Trace requests']};
+  assert.equal(h.submit({...payload,answers}).success,true);
+  for(const key of ['preferredEnvironment','mostUsefulTask','mostUsefulTaskOther']){
+    assert.equal(h.rows[1][h.rows[0].indexOf(key)],answers[key].join(', '));
+    assert.deepEqual(JSON.parse(h.rows[1][h.rows[0].indexOf('Full response JSON')]).answers[key],answers[key]);
+  }
+});
 test('Google script adds timing and understanding columns without moving old data',()=>{
   const h=harness();
   const newColumns=h.rows[0].filter(key=>/^(timing_|understanding_)/.test(key)||['preferredEnvironment','mostUsefulTask'].includes(key)||/^(Scenario [123] —|Understanding —)/.test(key));

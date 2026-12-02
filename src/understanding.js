@@ -33,13 +33,19 @@ export const understandingChecks = [
   },
 ];
 
-export function understandingScores(answers) {
+export function understandingScores(answers, required = [0, 1, 2]) {
   const scores = {};
   let total = 0, answered = 0;
   understandingChecks.forEach((check, index) => {
     const selected = answers[check.answerKey];
     const choice = check.choices.find(option => option.id === selected);
     const prefix = `understanding_scenario_${index + 1}`;
+    if (!required.includes(index)) {
+      scores[`${prefix}_question`] = 'Not assigned';
+      scores[`${prefix}_answer`] = 'Not assigned';
+      scores[`${prefix}_result`] = 'Not assigned';
+      return;
+    }
     scores[`${prefix}_question`] = answers[`${prefix}_question`] || check.question;
     scores[`${prefix}_answer`] = choice ? (answers[`${prefix}_answer`] || choice.text + (choice.reference ? ` (${choice.reference})` : '')) : 'Not answered';
     scores[`${prefix}_result`] = !choice ? 'Not answered' : selected === 'unsure' ? 'Unsure' : selected === check.correct ? 'Correct' : 'Incorrect';
@@ -52,5 +58,6 @@ export function understandingScores(answers) {
   });
   scores.understanding_total_correct = total;
   scores.understanding_total_answered = answered;
+  scores.understanding_total_possible = required.length;
   return scores;
 }

@@ -8,6 +8,12 @@ Follow **[the step-by-step Google Sheets setup](google-apps-script/SETUP.md)**. 
 
 Completed responses are saved as rows and emailed with unique participant IDs. Drafts remain in browser storage. No paid email service or separate server is needed. A real Google deployment and test submission are required to verify delivery.
 
+## Survey modes
+
+**Admin settings** switches the shared study between **Full** (three required use cases) and **Round Robin** (one highlighted assigned case). Short assignments rotate A → B → C using the latest completed short response in Sheets; drafts are pinned across refreshes. Workflow/final questions remain required. Existing sessions keep their mode; use the admin’s confirmed **Start new participant here** action to test a new version.
+
+This requires the updated Apps Script: paste `Code.gs`, run `setupStudy`, deploy a new version of the existing deployment, then run `showAdminKey` to retrieve the private server-side key. See [admin setup, rotation policy, and new columns](google-apps-script/SETUP.md#admin-control-full-or-round-robin). The key is never bundled with the website. An older deployment safely remains Full. Concurrent starts can share a case because rotation advances on completion, not reservation.
+
 ## Run
 
 ```sh

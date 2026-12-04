@@ -186,6 +186,7 @@ a{color:inherit;text-decoration:none}
 .pg-ws-h1{font-size:12.5px;color:var(--term-dim);margin-top:8px}.pg-ws-h1 b{color:var(--term-fg)}
 .pg-ws-h2{font-size:11.5px;color:var(--term-dim);margin-top:2px}.pg-ws-h2 b{color:var(--term-fg)}
 .pg-ws-actions{position:absolute;top:10px;right:14px;display:flex;gap:8px}
+@media(max-width:620px){.pg-ws-actions{position:static;margin:9px 0}.pg-ws-head .pg-ws-h1{margin-top:0}}
 .pg-ws-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--term-line)}
 .pg-wbtn{font-family:var(--font-mono);font-size:12px;color:var(--term-fg);background:transparent;border:1px solid var(--term-line);border-radius:5px;padding:3px 9px;cursor:pointer;transition:.14s}
 .pg-wbtn{border-radius:2px;padding:2px 7px}
@@ -355,7 +356,7 @@ a{color:inherit;text-decoration:none}
 /* Syntax colors remain legible over evidence highlight bands. */
 .tok-keyword{color:#c99bf5}.tok-string{color:#9fc98c}.tok-number{color:#e6b680}.tok-function{color:#e6ce86}.tok-type{color:#70d1c0}.tok-builtin{color:#8dbde9}.tok-self{color:#e6a17f}.tok-literal{color:#e6a17f}.tok-operator{color:#d0a3dd}.tok-comment{color:#7f8d9c;font-style:italic}.tok-interpolation{color:#80cbe0}
 /* Source-linked terminal architecture map. */
-.architecture-map.smap{min-width:740px;margin:0;padding:16px 36px 22px;border:0;border-radius:0;background:#000;color:#dce1e8;font-size:13px;overflow:visible}
+.architecture-map.smap{min-width:780px;margin:0;padding:16px 36px 22px;border:0;border-radius:0;background:#000;color:#dce1e8;font-size:13px;overflow:visible}
 .architecture-map .smap-top{font-size:14px;line-height:1.8;margin-bottom:16px;gap:20px;background:#000}
 .architecture-map .smap-top .r{font-size:11px;color:#566777;white-space:nowrap}
 .architecture-map .smap-meta{font-size:13px;display:inline-block;background:#111115;margin:0 0 20px;color:#9297a6}
@@ -367,13 +368,14 @@ a{color:inherit;text-decoration:none}
 .architecture-stage h4{position:absolute;top:-14px;left:11px;margin:0;padding:1px 7px;background:#08090b;color:#e8c648;font:13px var(--font-mono);z-index:3}
 .architecture-stage.is-focused{border-color:#c3a84b;box-shadow:0 0 0 1px #8a763e}
 .architecture-cards{display:flex;justify-content:space-between;gap:20px;position:relative;z-index:3}
-.architecture-card.sbox{display:block;position:relative;width:225px;min-width:225px;padding:11px 12px;text-align:left;border-radius:3px;box-shadow:0 0 0 7px #1b2634;border:1px solid #5794ce;background:#192433;cursor:pointer;transition:filter .15s}
+.architecture-card.sbox{display:block;position:relative;width:250px;min-width:250px;padding:11px 12px;text-align:left;border-radius:3px;box-shadow:0 0 0 7px #1b2634;border:1px solid #5794ce;background:#192433;cursor:pointer;transition:filter .15s}
 .architecture-card.sbox:hover{filter:brightness(1.25);outline:1px solid #eee}
 .architecture-card.sbox:focus-visible{outline:2px solid #efc55d;outline-offset:5px}
 .architecture-card.server{border-color:#2cbd92;background:#142c25;box-shadow:0 0 0 7px #17352d}
 .architecture-card.router{border-color:#909ba8;background:#24272c;box-shadow:0 0 0 7px #242830}
 .architecture-card.page{border-color:#cc647d;background:#2d1e24;box-shadow:0 0 0 7px #332127}
 .architecture-card .nm{font:14px var(--font-mono);color:#eef1f6;gap:7px;line-height:1.5}
+.architecture-card .card-name{flex:1;min-width:0;overflow-wrap:anywhere}.architecture-card .tag,.architecture-card .ic{flex-shrink:0}
 .architecture-card .ic{color:#68baff;font-size:15px}.architecture-card.server .ic{color:#2ad3a0}.architecture-card.page .ic{color:#f57895}.architecture-card.router .ic{color:#aebecf}
 .architecture-card .tag{color:#111!important;font:13px var(--font-mono);padding:0 2px;border-radius:0}
 .architecture-card .pth{display:block;font:12px/1.7 var(--font-mono);color:#bbc4d3;margin:0 0 0 21px}
@@ -499,6 +501,7 @@ body{background:#eef3f9}
   </section>
 <script src="syntax-highlight.js"></script>
 <script src="terminal-input.js"></script>
+<script src="diagram-model.js"></script>
 <script>
 /* ===== Simulated playground (interactive terminal + evidence workspace) ===== */
 (function(){
@@ -642,6 +645,7 @@ body{background:#eef3f9}
   function greetingSource(edited){var lines=F.c3_app.slice();if(edited)lines.splice(6,0,'    if not name:','        name = "friend"');return lines;}
   function T(){return TASKS[cur];}
   // Let the host survey advance only after completed agent output is inspected.
+  function focusTerminal(t){if(window.parent!==window)window.parent.postMessage({type:'pageguide:focus-terminal',task:t.id},window.location.origin);}
   function notifySurvey(t,step){
     if(window.parent!==window)window.parent.postMessage({type:'pageguide:progress',task:t.id,step:step},window.location.origin);
   }
@@ -915,7 +919,7 @@ body{background:#eef3f9}
     ws.querySelector('#pgWsFiles').innerHTML=fileList(t);updateRail(t);
     bindWs(t);afterWsReady(t);
     requestAnimationFrame(function(){scrollToAnn(t,true);revealAnnotation(selIdx);drawConn();updateRev(t);});
-    ws.focus();t.st.evidenceTurn=Math.max(t.st.evidenceTurn,t.st.turn);updateGuidance(t);
+    ws.focus({preventScroll:true});focusTerminal(t);t.st.evidenceTurn=Math.max(t.st.evidenceTurn,t.st.turn);updateGuidance(t);
     if(t.st.turn>0)notifySurvey(t,t.id==='c3'?Math.min(t.st.turn-1,1):0);
   }
   function closeWs(){ws.hidden=true;ws.innerHTML='';document.body.style.overflow='';if(input)input.focus();}
@@ -965,80 +969,31 @@ body{background:#eef3f9}
     var cb=ws.querySelector('#pgCopyAll');if(cb)cb.addEventListener('click',function(){copy(all);});}
   function showLive(t){closePane();var p=pane('<div id="pgLiveHost"></div>');renderLive(t,p.querySelector('#pgLiveHost'));if(t.id==='c3'&&t.st.turn>=2){t.st.snapshotsSeen=true;notifySurvey(t,2);}updateGuidance(t);}
 
-  function dbox(name,idx,path,color,ann){return '<div class="sbox" data-didx="'+idx+'"'+(ann!=null?' data-ann="'+ann+'"':'')+'><div class="nm"><span class="ic">◈</span>'+name+'<span class="tag" style="color:'+color+'">['+idx+']</span></div><div class="pth">'+esc(path)+'</div></div>';}
-  var SMAPCONNS={c1:[{f:1,t:2},{f:1,t:3},{f:1,t:4},{f:1,t:5}],c2:[{f:4,t:1},{f:1,t:2},{f:1,t:3,bad:1}],c3:[{f:7,t:4},{f:4,t:3},{f:3,t:6},{f:4,t:5},{f:5,t:2},{f:2,t:6}]};
-  function drawSmapConns(root,t){if(t.id==='c3'){drawArchitectureConns(root);return;}var smap=root.querySelector('.smap'),svg=root.querySelector('.smap-conns');if(!smap||!svg)return;
-    var rr=smap.getBoundingClientRect();svg.setAttribute('viewBox','0 0 '+rr.width+' '+rr.height);svg.setAttribute('width',rr.width);svg.setAttribute('height',rr.height);
-    var p='';(SMAPCONNS[t.id]||[]).forEach(function(c){
-      var a=smap.querySelector('.sbox[data-didx="'+c.f+'"]'),b=smap.querySelector('.sbox[data-didx="'+c.t+'"]');if(!a||!b)return;
-      var ar=a.getBoundingClientRect(),br=b.getBoundingClientRect();
-      var col=c.bad?'#ff7b72':'#5a6676',ax=ar.left-rr.left+ar.width/2,bx=br.left-rr.left+br.width/2;
-      var aB=ar.bottom-rr.top,bT=br.top-rr.top,aT=ar.top-rr.top,bB=br.bottom-rr.top;
-      var d;
-      if(bT>=aB-3){var my=(aB+bT)/2;d='M'+ax+' '+aB+' V'+my+' H'+bx+' V'+bT;p+=arrowTo(bx,bT,'down',col);}
-      else if(bB<=aT+3){var my2=(aT+bB)/2;d='M'+ax+' '+aT+' V'+my2+' H'+bx+' V'+bB;p+=arrowTo(bx,bB,'up',col);}
-      else{var aR=ar.right-rr.left,bL=br.left-rr.left,ay=ar.top-rr.top+ar.height/2,by=br.top-rr.top+br.height/2,mx=(aR+bL)/2;d='M'+aR+' '+ay+' H'+mx+' V'+by+' H'+bL;p+=arrowTo(bL,by,'right',col);}
-      p='<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="1.3" stroke-dasharray="4 3"'+(c.bad?'':' opacity="0.8"')+'/>'+p;
-    });
-    svg.innerHTML=p;
-  }
+  function drawSmapConns(root,t){drawArchitectureConns(root,t);}
   function arrowTo(x,y,dir,col){var pts=dir==='down'?(x-4)+' '+(y-6)+' '+(x+4)+' '+(y-6)+' '+x+' '+y:dir==='up'?(x-4)+' '+(y+6)+' '+(x+4)+' '+(y+6)+' '+x+' '+y:(x-6)+' '+(y-4)+' '+(x-6)+' '+(y+4)+' '+x+' '+y;return '<polygon points="'+pts+'" fill="'+col+'"/>';}
-  function rel(a,arrow,b,label,cls){return '<span class="r2"><span class="'+(cls||'a')+'">['+a+']</span>'+arrow+'<span class="'+(cls||'a')+'">['+b+']</span> '+label+'</span>';}
-  function architectureCard(name,id,path,tone,tag,icon,file,line){return '<button type="button" class="sbox architecture-card '+tone+'" data-didx="'+id+'" data-source-file="'+file+'" data-source-line="'+line+'"><span class="nm"><span class="ic">'+icon+'</span>'+name+'<span class="tag" style="background:'+tag+'">['+id+']</span></span><span class="pth">'+path+'</span></button>';}
-  function architectureStage(id,title,cards){return '<section class="architecture-stage" data-stage="'+id+'"><h4>'+id+' · '+title+'</h4><div class="architecture-cards">'+cards+'</div></section>';}
-  function architectureDiagram(t){var card=architectureCard,shift=t.st.edited?2:0;return '<div class="smap architecture-map"><svg class="smap-conns" aria-hidden="true"></svg>'
-    +'<div class="smap-top"><span>HELLO PLAYGROUND ARCHITECTURE AND REVIEW EVIDENCE</span><span class="r">PAGEGUIDE / TERMINAL</span></div>'
-    +'<div class="smap-meta">SYSTEM MAP · 6 components · 6 relationships</div>'
-    +'<div class="architecture-stages-label">STAGES · click to focus</div><div class="chiprow">'
-    +['HTTP entry','Hello route','Guide route','HTTP output'].map(function(label,i){return '<button class="schip stage-chip-'+i+'" data-stage-focus="0'+(i+1)+'">0'+(i+1)+' '+label+'</button>'+(i<3?'<span class="ar">→</span>':'');}).join('')+'</div>'
-    +architectureStage('01','HTTP ENTRY',card('Server',7,'app.py L'+(30+shift)+'–'+(32+shift),'server','#b49aff','⚙','app.py',30+shift)+card('Router',4,'app.py L'+(11+shift)+'–'+(15+shift),'router','#f0cd65','◉','app.py',13+shift))
-    +architectureStage('02','HELLO ROUTE',card('Greeting',3,'app.py L6–'+(7+shift),'function','#80e1a2','◇','app.py',7+shift))
-    +architectureStage('03','GUIDE ROUTE',card('Guide loader',5,'app.py L'+(17+shift)+'–'+(19+shift),'function','#ed9ed0','◇','app.py',18+shift)+card('Guide page',2,'guide.html L5–8','page','#8ec8ff','■','guide.html',6))
-    +architectureStage('04','HTTP OUTPUT',card('Response',6,'app.py L'+(24+shift)+'–'+(27+shift),'page','#ffc274','■','app.py',25+shift))
-    +'<div class="smap-foot">STAGE HANDOFFS<br/>[7]→[4] Server · dispatches request · Router<br/>[4]→[3] Router · passes name · Greeting<br/>[3]→[6] Greeting · returns greeting · Response<br/>[4]→[5] Router · selects guide · Guide loader<br/>[5]→[2] Guide loader · reads page · Guide page<br/>[2]→[6] Guide page · returns HTML · Response</div></div>';}
-  function drawArchitectureConns(root){var map=root.querySelector('.architecture-map'),svg=root.querySelector('.smap-conns');if(!map||!svg)return;var bounds=map.getBoundingClientRect(),w=bounds.width,h=bounds.height;svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.setAttribute('width',w);svg.setAttribute('height',h);
+  function architectureCard(card){return '<button type="button" class="sbox architecture-card '+card.tone+'" data-didx="'+card.id+'" data-source-file="'+card.file+'" data-source-line="'+card.line+'"><span class="nm"><span class="ic">'+card.icon+'</span><span class="card-name">'+esc(card.name)+'</span><span class="tag" style="background:'+card.color+'">['+card.id+']</span></span><span class="pth">'+esc(card.path)+'</span></button>';}
+  function architectureStage(stage){return '<section class="architecture-stage" data-stage="'+stage.id+'"><h4>'+stage.id+' · '+esc(stage.title.toUpperCase())+'</h4><div class="architecture-cards">'+stage.cards.map(architectureCard).join('')+'</div></section>';}
+  function diagramHTML(t){var model=window.PageGuideDiagrams.model(t.id,t.st.edited),cards=model.stages.flatMap(function(stage){return stage.cards;});
+    function name(id){return cards.find(function(card){return card.id===id;}).name;}
+    return '<div class="smap architecture-map"><svg class="smap-conns" aria-hidden="true"></svg>'
+      +'<div class="smap-top"><span>'+esc(model.title)+'</span><span class="r">PAGEGUIDE / TERMINAL</span></div>'
+      +'<div class="smap-meta">SYSTEM MAP · '+cards.length+' components · '+model.edges.length+' relationships</div>'
+      +'<div class="architecture-stages-label">STAGES · click to focus</div><div class="chiprow">'
+      +model.stages.map(function(stage,i){return '<button type="button" class="schip stage-chip-'+i+'" data-stage-focus="'+stage.id+'" aria-pressed="false">'+stage.id+' '+esc(stage.title)+'</button>'+(i<model.stages.length-1?'<span class="ar">→</span>':'');}).join('')+'</div>'
+      +model.stages.map(architectureStage).join('')
+      +'<div class="smap-foot">STAGE HANDOFFS<br/>'+model.edges.map(function(edge){return '['+edge.f+']→['+edge.t+'] '+esc(name(edge.f))+' · '+esc(edge.label)+' · '+esc(name(edge.t));}).join('<br/>')
+      +(model.note?'<br/><br/>'+esc(model.note):'')+'</div></div>';
+  }
+  function drawArchitectureConns(root,t){var model=window.PageGuideDiagrams.model(t.id,t.st.edited);var map=root.querySelector('.architecture-map'),svg=root.querySelector('.smap-conns');if(!map||!svg)return;var bounds=map.getBoundingClientRect(),w=bounds.width,h=bounds.height;svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.setAttribute('width',w);svg.setAttribute('height',h);
     function box(id){var r=map.querySelector('[data-didx="'+id+'"]').getBoundingClientRect();return {l:r.left-bounds.left,r:r.right-bounds.left,t:r.top-bounds.top,b:r.bottom-bounds.top,x:r.left-bounds.left+r.width/2,y:r.top-bounds.top+r.height/2};}
     function label(x,y,text,color,rotate){var width=text.length*7+12;return '<g transform="translate('+x+' '+y+') rotate('+(rotate||0)+')"><rect x="'+(-width/2)+'" y="-12" width="'+width+'" height="19" fill="#08090b"/><text text-anchor="middle" font-family="monospace" font-size="12" fill="'+color+'">'+text+'</text></g>';}
-    var paths='',labels='';[
-      {f:7,t:4,label:'dispatches request',color:'#b49aff',route:'across'},
-      {f:4,t:3,label:'passes name',color:'#edce65'},
-      {f:3,t:6,label:'returns greeting',color:'#80e1a2',route:'left'},
-      {f:4,t:5,label:'selects guide',color:'#ed9ed0',route:'right'},
-      {f:5,t:2,label:'reads page',color:'#ed9ed0',route:'across'},
-      {f:2,t:6,label:'returns HTML',color:'#8ec8ff'}
-    ].forEach(function(edge){var a=box(edge.f),b=box(edge.t),d,x,y,dir='down',lx,ly,rotation=0;
+    var paths='',labels='';model.edges.forEach(function(edge){var a=box(edge.f),b=box(edge.t),d,x,y,dir='down',lx,ly,rotation=0;
       if(edge.route==='across'){x=b.l-10;y=b.y;d='M'+a.r+' '+a.y+' H'+x;dir='right';lx=(a.r+b.l)/2;ly=a.y-14;}
       else if(edge.route==='left'){var corridor=13;x=b.l-10;y=b.y;d='M'+a.l+' '+a.y+' H'+corridor+' V'+b.y+' H'+x;dir='right';lx=corridor+5;ly=(a.y+b.y)/2;rotation=-90;}
       else if(edge.route==='right'){var corridor=w-13,bend=b.t-28;x=b.x;y=b.t-10;d='M'+a.r+' '+a.y+' H'+corridor+' V'+bend+' H'+b.x+' V'+y;lx=corridor-5;ly=(a.y+bend)/2;rotation=90;}
-      else{var mid=(a.b+b.t)/2;x=b.x;y=b.t-10;d='M'+a.x+' '+a.b+' V'+mid+' H'+b.x+' V'+y;lx=(a.x+b.x)/2;ly=mid-11;}
+      else{var startX=a.x+(edge.port||0),mid=(a.b+b.t)/2+(edge.lane||0);x=b.x;y=b.t-10;d='M'+startX+' '+a.b+' V'+mid+' H'+b.x+' V'+y;lx=(startX+b.x)/2;ly=mid-11;}
       paths+='<path data-route="'+edge.f+'-'+edge.t+'" d="'+d+'" fill="none" stroke="'+edge.color+'" stroke-width="1" stroke-dasharray="3 2"/>'+arrowTo(x,y,dir,edge.color);labels+=label(lx,ly,edge.label,edge.color,rotation);
     });svg.innerHTML=paths+labels;
-  }
-  var GB='grid-template-columns:repeat(2,minmax(132px,1fr))';
-  function diagramHTML(t){
-    if(t.id==='c3')return architectureDiagram(t);
-    if(t.id==='c1')return '<div class="smap"><svg class="smap-conns"></svg>'
-      +'<div class="smap-top"><span>SHIRT CHECKOUT · order_total REVIEW</span><span class="r">PAGEGUIDE / TERMINAL</span></div>'
-      +'<div class="smap-meta">SYSTEM MAP · 5 components · 4 relationships</div>'
-      +'<div class="chiprow"><span class="lbl">STAGES</span><span class="schip">01 Entry</span><span class="ar">→</span><span class="schip">02 Compute</span><span class="ar">→</span><span class="schip">03 Return</span></div>'
-      +'<div class="stage-l">01 · Entry</div><div class="boxes" style="'+GB+'">'+dbox('order_total',1,'order.py L9-15','#c792ea',2)+'</div>'
-      +'<div class="rels">'+rel(1,'→',2,'amount = subtotal')+rel(1,'→',3,'+ shipping_fee')+'</div>'
-      +'<div class="stage-l">02 · Compute</div><div class="boxes" style="'+GB+'">'+dbox('subtotal',2,'order.py L1-2','#6fb4f2')+dbox('shipping_fee',3,'order.py L5-6','#f0c674')+'</div>'
-      +'<div class="rels">'+rel(1,'→',4,'if quantity == 1')+rel(1,'→',5,'otherwise','g')+'</div>'
-      +'<div class="stage-l">03 · Return</div><div class="boxes" style="'+GB+'">'+dbox('return total (if)',4,'order.py L13-14','#6fd38a',0)+dbox('return total',5,'order.py L15','#6fd38a',1)+'</div>'
-      +'<div class="rels"><span class="r2"><span class="g">[4]</span> and <span class="g">[5]</span> return the same value — the branch is redundant</span></div>'
-      +'<div class="smap-foot">STAGE HANDOFFS · [1]→[4] when quantity==1 · [1]→[5] otherwise · both return total · delete lines 13–14</div></div>';
-    return '<div class="smap"><svg class="smap-conns"></svg>'
-      +'<div class="smap-top"><span>CHECKOUT TRACE · quote_shipping REVIEW</span><span class="r">PAGEGUIDE / TERMINAL</span></div>'
-      +'<div class="smap-meta">SYSTEM MAP · 4 components · 4 relationships · 1 bug</div>'
-      +'<div class="chiprow"><span class="lbl">STAGES</span><span class="schip">01 Policy</span><span class="ar">→</span><span class="schip">02 Discount</span><span class="ar">→</span><span class="schip">03 Fee</span></div>'
-      +'<div class="stage-l">01 · Policy</div><div class="boxes" style="'+GB+'">'+dbox('README policy',4,'README.md L3-5','#f0c674')+dbox('quote_shipping',1,'checkout.py L14-17','#c792ea',1)+'</div>'
-      +'<div class="rels">'+rel(1,'→',2,'discounted = subtotal − 10')+'</div>'
-      +'<div class="stage-l">02 · Discount</div><div class="boxes" style="'+GB+'">'+dbox('discounted_subtotal',2,'checkout.py L4-6','#6fb4f2',0)+'</div>'
-      +'<div class="rels"><span class="r2"><span class="a">[1]</span>→<span style="color:#ff7b72;font-weight:700">[3]</span> passes <b style="color:#ff7b72">subtotal</b> — bug, should pass discounted</span></div>'
-      +'<div class="stage-l">03 · Fee</div><div class="boxes" style="'+GB+'">'+dbox('shipping_fee',3,'checkout.py L9-11','#f0a0a0',2)+'</div>'
-      +'<div class="rels"><span class="r2">policy needs <span class="g">$5</span> on the $45 discounted subtotal; the code returns <span style="color:#ff7b72;font-weight:700">$0</span></span></div>'
-      +'<div class="smap-foot">STAGE HANDOFFS · [4] requires discounted ≥ $50 for free shipping · [1]→[3] passes raw subtotal (line 17) · fix: pass discounted</div></div>';
   }
   function snapcard(title,url,bodyHTML,kind){return '<figure class="pg-snap '+kind+'"><div class="cap">'+title+'</div>'
     +'<div class="shot"><div class="bar"><span class="dotrow"><i></i><i></i><i></i></span><span class="u">'+url+'</span><span class="sv">◉ snapshot</span></div>'
@@ -1077,8 +1032,8 @@ body{background:#eef3f9}
     var tb=e.target.closest('[data-tool]');if(tb){tool(t,tb.getAttribute('data-tool'),tb);return;}
     var cp=e.target.closest('[data-copyann]');if(cp){copy(t.ws.ann[+cp.getAttribute('data-copyann')].x);return;}
     var rd=e.target.closest('[data-rdot]');if(rd){selectAnn(t,+rd.getAttribute('data-rdot'));return;}
-    var stage=e.target.closest('[data-stage-focus]');if(stage){var map=stage.closest('.architecture-map');map.querySelectorAll('.architecture-stage').forEach(function(row){row.classList.toggle('is-focused',row.getAttribute('data-stage')===stage.getAttribute('data-stage-focus'));});map.querySelector('[data-stage="'+stage.getAttribute('data-stage-focus')+'"]').scrollIntoView({block:'center',behavior:'smooth'});return;}
-    var source=e.target.closest('.sbox[data-source-file]');if(source){var file=source.getAttribute('data-source-file'),line=source.getAttribute('data-source-line');closePane();switchWsFile(t,file);var target=ws.querySelector('.pg-cl[data-n="'+line+'"]');if(target){target.classList.add('source-focus');target.scrollIntoView({block:'center'});}return;}
+    var stage=e.target.closest('[data-stage-focus]');if(stage){var map=stage.closest('.architecture-map');map.querySelectorAll('.architecture-stage').forEach(function(row){row.classList.toggle('is-focused',row.getAttribute('data-stage')===stage.getAttribute('data-stage-focus'));});map.querySelectorAll('[data-stage-focus]').forEach(function(button){button.setAttribute('aria-pressed',String(button===stage));});var section=map.querySelector('[data-stage="'+stage.getAttribute('data-stage-focus')+'"]'),panel=stage.closest('.pg-ws-pane');panel.scrollBy({top:section.getBoundingClientRect().top-panel.getBoundingClientRect().top-32,behavior:reduce?'auto':'smooth'});return;}
+    var source=e.target.closest('.sbox[data-source-file]');if(source){var file=source.getAttribute('data-source-file'),line=source.getAttribute('data-source-line');closePane();switchWsFile(t,file);var target=ws.querySelector('.pg-cl[data-n="'+line+'"]');if(target){target.classList.add('source-focus');var column=ws.querySelector('#pgWsCodeC');column.scrollTop+=target.getBoundingClientRect().top-column.getBoundingClientRect().top-column.clientHeight/2+target.offsetHeight/2;}return;}
     var sb=e.target.closest('.sbox[data-ann]');if(sb){closePane();selectAnn(t,+sb.getAttribute('data-ann'));return;}
     var an=e.target.closest('.pg-ann');if(an){selectAnn(t,+an.getAttribute('data-i'));return;}
     var wf=e.target.closest('[data-wfile]');if(wf){switchWsFile(t,wf.getAttribute('data-wfile'));return;}
@@ -1090,7 +1045,7 @@ body{background:#eef3f9}
     if(file&&(e.key==='ArrowUp'||e.key==='ArrowDown'||e.key==='Home'||e.key==='End')){var files=Array.from(ws.querySelectorAll('.pg-wfile'));var index=files.indexOf(file);var next=e.key==='Home'?0:e.key==='End'?files.length-1:(index+(e.key==='ArrowDown'?1:-1)+files.length)%files.length;files[next].focus();switchWsFile(t,files[next].getAttribute('data-wfile'));e.preventDefault();return;}
     if(file&&e.key==='Tab')return;
     if(e.key==='Escape'||e.key==='q'||e.key==='Q'){if(ws.querySelector('.pg-ws-pane')){closePane();}else{closeWs();}e.preventDefault();return;}
-    if(e.key==='Tab'){e.preventDefault();selectAnn(t,(selIdx+(e.shiftKey?-1:1)+t.ws.ann.length)%t.ws.ann.length);return;}
+    if(e.key==='Tab'&&!ws.querySelector('.pg-ws-pane')){e.preventDefault();selectAnn(t,(selIdx+(e.shiftKey?-1:1)+t.ws.ann.length)%t.ws.ann.length);return;}
     if(e.key>='1'&&e.key<='9'){var i=+e.key-1;if(i<t.ws.ann.length){selectAnn(t,i);e.preventDefault();}return;}
     var keys={'g':'diagram','t':'files','v':'note','w':'live','?':'help'};var k=e.key.toLowerCase();
     if(keys[k]){if(k==='w'&&!t.ws.live)return;tool(t,keys[k]);e.preventDefault();return;}

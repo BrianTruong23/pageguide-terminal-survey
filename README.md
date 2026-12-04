@@ -14,6 +14,10 @@ Completed responses are saved as rows and emailed with unique participant IDs. D
 
 This requires the updated Apps Script: paste `Code.gs`, run `setupStudy`, deploy a new version of the existing deployment, then run `showAdminKey` to retrieve the private server-side key. See [admin setup, rotation policy, and new columns](google-apps-script/SETUP.md#admin-control-full-or-round-robin). The key is never bundled with the website. An older deployment safely remains Full. Concurrent starts can share a case because rotation advances on completion, not reservation.
 
+## Terminal and diagrams
+
+The embedded terminal uses the available content width and a larger responsive height; fullscreen remains optional. All three cases share the same black-canvas architecture UI, numbered stage controls, colored source-linked cards, and labeled arrows. Scenario-specific diagram data lives in `public/diagram-model.js`; the renderer and interactions live in `public/pg-playground.html`. On narrow screens the diagram pans inside the terminal without widening the survey. These are frontend-only changes; no Apps Script update is needed.
+
 ## Run
 
 ```sh

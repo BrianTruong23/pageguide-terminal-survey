@@ -243,6 +243,10 @@ textarea,input{font-size:14px;padding:12px 14px;line-height:1.8}
 .scenario-banner strong{font-size:18px}.scenario-banner p{font-size:15px;color:#536476}
 .primary-button{font-size:17px}.back-button{font-size:16px}.validation{font-size:16px}
 
+.workspace.has-terminal main{max-width:none;padding-left:24px;padding-right:24px}
+.workspace.has-terminal .pg-embed-wrap{height:clamp(720px,92dvh,1400px)}
+@media(max-width:620px){.workspace.has-terminal main{padding-left:16px;padding-right:16px}.workspace.has-terminal .pg-embed-wrap{height:max(820px,94dvh)}}
+
 @media(min-width:1151px){.sidebar{width:310px}.workspace{margin-left:310px}}
 @media(min-width:851px) and (max-width:1150px){.sidebar{width:265px}.workspace{margin-left:265px}}
 @media(min-width:621px) and (max-width:850px){.sidebar{width:225px}.workspace{margin-left:225px}}

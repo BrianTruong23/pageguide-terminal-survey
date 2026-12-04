@@ -34,6 +34,7 @@ jobs:
           test -s dist/examples/terminal-orientation.png
           test -s dist/syntax-highlight.js
           test -s dist/terminal-input.js
+          test -s dist/diagram-model.js
           test -s dist/examples/greeting-explanation.png
           test -s dist/examples/greeting-change-explanation.png
           test -s dist/examples/greeting-diagram.png
